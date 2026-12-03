@@ -299,4 +299,25 @@ if (form) {
     document.querySelector("#form-title").scrollIntoView();
     nameField.focus({ preventScroll: true });
   });
+
+  // === Text message (SMS) option ===
+  // For riders without WhatsApp or mobile data, and Deaf riders who can't call.
+  // Only on touch phones: a laptop has no SMS app, so the button would do
+  // nothing. The plain "Text us" link under the form still works everywhere
+  const smsButton = form.querySelector("#send-sms");
+
+  if (smsButton && window.matchMedia("(pointer: coarse)").matches) {
+    smsButton.hidden = false;
+
+    smsButton.addEventListener("click", () => {
+      // Same check as Send: a box of spaces is empty
+      if (!checkMessage()) {
+        messageField.focus();
+        return;
+      }
+      // Standard SMS link format (RFC 5724): sms:number?body=message
+      const message = encodeURIComponent(messageField.value.trim());
+      window.location.href = `sms:${smsButton.dataset.number}?body=${message}`;
+    });
+  }
 }

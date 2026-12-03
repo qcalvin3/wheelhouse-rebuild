@@ -24,6 +24,17 @@ function todayInGhana() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// A reference the customer can quote at the workshop. WH-0812-1432 means
+// 8 Dec at 14:32. UTC is Ghana time all year, so no clock-change problem
+function makeReference(now = new Date()) {
+  const two = (number) => String(number).padStart(2, "0");
+  const day = two(now.getUTCDate());
+  const month = two(now.getUTCMonth() + 1); // months count from 0
+  const hours = two(now.getUTCHours());
+  const minutes = two(now.getUTCMinutes());
+  return `WH-${day}${month}-${hours}${minutes}`;
+}
+
 // Write a message under a field and mark the field as wrong
 function showError(field, message) {
   document.querySelector(`#${field.id}-error`).textContent = message;
@@ -139,9 +150,10 @@ if (form) {
   }
 
   // The whole request as one WhatsApp message, so nothing has to be retyped
-  function whatsappLink() {
-    const data = buildRequest();
+  function whatsappLink(reference) {
+    const data = buildRequest(reference);
     const message = [
+      `Reference: ${data.reference}`,
       "Hi Kwame, I tried to send this from your website:",
       `Name: ${data.name}`,
       `Phone: ${data.phone}`,
@@ -169,19 +181,20 @@ if (form) {
     return panel;
   }
 
-  // "Sent": a calm message, read out when the screen reader is free
-  function showSent(replyBy) {
+  // "Sent": a calm message, read out when the screen reader is free.
+  // The reference is in the bold line, so it's the first thing they see
+  function showSent(replyBy, reference) {
     statusArea.replaceChildren(
       makePanel(
         "sent",
-        "Sent.",
-        `Kwame will reply ${REPLY_WORDS[replyBy] ?? "soon"} during opening hours, Monday to Saturday, 8am to 5:30pm.`
+        `Sent. Your reference is ${reference}.`,
+        `Mention it when you bring your bike in. Kwame will reply ${REPLY_WORDS[replyBy] ?? "soon"} during opening hours, Monday to Saturday, 8am to 5:30pm.`
       )
     );
   }
 
   // "Didn't send": read out straight away, because the customer needs to act
-  function showFailed() {
+  function showFailed(reference) {
     const panel = makePanel(
       "failed",
       "Your request didn't send.",
@@ -191,10 +204,10 @@ if (form) {
     const link = document.createElement("a");
     link.className = "btn btn-secondary";
     link.textContent = "Send on WhatsApp instead";
-    link.href = whatsappLink();
+    link.href = whatsappLink(reference);
     // Rebuild on tap, in case they corrected something after the failure
     link.addEventListener("click", () => {
-      link.href = whatsappLink();
+      link.href = whatsappLink(reference);
     });
 
     panel.append(link);
@@ -202,19 +215,22 @@ if (form) {
   }
 
   // What Kwame's email will contain: every field in the form, tidied up
-  function buildRequest() {
+  function buildRequest(reference) {
     const data = Object.fromEntries(new FormData(form));
     data.name = data.name.trim();
     data.message = data.message.trim();
     // The words the customer saw ("Brake overhaul"), not the short value ("brakes")
     data.service = serviceField.selectedOptions[0].textContent;
     data.dropoff = data.dropoff || "Not given";
-    return data;
+    // In the subject so Kwame can search his inbox for it
+    data.subject = `New repair request ${reference} from ${data.name}`;
+    // First, so it's the first thing Kwame sees in the email
+    return { reference, ...data };
   }
 
   // Answers true only when Web3Forms confirms it emailed Kwame.
   // Anything else (no internet, the timeout, an error reply) is false
-  async function sendRequest() {
+  async function sendRequest(reference) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
 
@@ -225,7 +241,7 @@ if (form) {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(buildRequest()),
+        body: JSON.stringify(buildRequest(reference)),
         signal: controller.signal,
       });
       const result = await response.json();
@@ -262,16 +278,17 @@ if (form) {
       return;
     }
 
-    // Everything is fine: send it to Web3Forms (the address in the form's action)
+    // One reference per attempt, used in the email and the WhatsApp fallback
+    const reference = makeReference();
     setSending(true);
-    const sent = await sendRequest();
+    const sent = await sendRequest(reference);
     setSending(false);
     if (sent) {
-      showSent(form.elements.reply.value);
+      showSent(form.elements.reply.value, reference);
       form.reset();
     } else {
       // tell the customer it didn't send, and keep their details
-      showFailed();
+      showFailed(reference);
     }
   });
 

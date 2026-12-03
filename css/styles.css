@@ -175,6 +175,11 @@ a:hover {
   padding-inline: var(--space-3);
 }
 
+/* Sending: the button stays readable, and the pointer shows it's busy */
+.btn:disabled {
+  cursor: progress;
+}
+
 /* ---------- 4. Header (block 1) ---------- */
 .site-header {
   position: sticky;

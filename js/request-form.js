@@ -4,6 +4,9 @@
 // A Ghana number: 0 and 9 digits, or 233 / +233 and 9 digits
 const GHANA_PHONE = /^(0|\+?233)\d{9}$/;
 
+// Give up after 15 seconds, so a slow connection never leaves the customer waiting
+const SEND_TIMEOUT_MS = 15000;
+
 // Today's date as "YYYY-MM-DD", the same format the date box uses.
 // toISOString() gives the date in UTC, and Ghana is on UTC all year,
 // so this is today in Kumasi wherever the customer is
@@ -107,6 +110,52 @@ if (form) {
     return true;
   }
 
+  const sendButton = form.querySelector('button[type="submit"]');
+  const sendLabel = sendButton.textContent.trim(); // "Send request", read from the HTML
+
+  // While sending: button off, so a second tap can't send Kwame a second copy
+  function setSending(isSending) {
+    sendButton.disabled = isSending;
+    sendButton.textContent = isSending ? "Sending…" : sendLabel;
+  }
+
+  // What Kwame's email will contain: every field in the form, tidied up
+  function buildRequest() {
+    const data = Object.fromEntries(new FormData(form));
+    data.name = data.name.trim();
+    data.message = data.message.trim();
+    // The words the customer saw ("Brake overhaul"), not the short value ("brakes")
+    data.service = serviceField.selectedOptions[0].textContent;
+    data.dropoff = data.dropoff || "Not given";
+    return data;
+  }
+
+  // Answers true only when Web3Forms confirms it emailed Kwame.
+  // Anything else (no internet, the timeout, an error reply) is false
+  async function sendRequest() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(buildRequest()),
+        signal: controller.signal,
+      });
+      const result = await response.json();
+      return response.ok && result.success === true;
+    } catch {
+      // No internet, the timeout, or a reply that isn't JSON
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   // Every field with its check, in the order they appear on the page
   const checks = [
     { field: nameField, check: checkName },
@@ -116,7 +165,7 @@ if (form) {
     { field: dropoffField, check: checkDropoff },
   ];
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     // Stop the browser posting the form, so we can check it first
     event.preventDefault();
 
@@ -128,7 +177,16 @@ if (form) {
       failed[0].field.focus();
       return;
     }
-    // Everything is fine: sending comes in step 4.3
+
+    // Everything is fine: send it to Web3Forms (the address in the form's action)
+    setSending(true);
+    const sent = await sendRequest();
+    setSending(false);
+    if (sent) {
+      // Step 4.4: tell the customer it was sent, and clear the form
+    } else {
+      // Step 4.4: tell the customer it didn't send, and keep their details
+    }
   });
 
   // Once a field shows an error, re-check it as the customer types, so the

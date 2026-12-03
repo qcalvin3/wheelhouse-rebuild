@@ -498,9 +498,6 @@
                 </p>
               </div>
 
-              <!-- "Sent" message, filled in by script.js -->
-              <div id="form-success" role="status"></div>
-
               <!-- Web3Forms settings (the key only says which inbox to send to) -->
               <input
                 type="hidden"
@@ -649,6 +646,9 @@
                 <button type="submit" class="btn btn-primary">
                   Send request
                 </button>
+                <a class="btn btn-secondary" id="whatsapp-fallback" hidden
+                  >Send via WhatsApp instead</a
+                >
                 <!-- Shown by script.js on phones only; sends the problem as a text (SMS) -->
                 <button
                   type="button"
@@ -660,7 +660,56 @@
                   Send as a text instead
                 </button>
               </div>
+              <p class="note sending-note" id="sending-note" hidden>
+                Please keep this page open while your request is being sent.
+              </p>
             </form>
+
+            <!-- Shown by script.js only after Web3Forms confirms the request -->
+            <div class="request-sent" id="request-sent" hidden>
+              <div class="request-sent-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="28"
+                  height="28"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  focusable="false"
+                >
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </div>
+              <h3 id="request-sent-title" tabindex="-1">
+                Request sent successfully!
+              </h3>
+              <p>
+                Thanks! Kwame has received your repair request and will be in
+                touch.
+              </p>
+              <dl class="request-summary">
+                <div>
+                  <dt>Service</dt>
+                  <dd id="sent-service"></dd>
+                </div>
+                <div>
+                  <dt>Reply by</dt>
+                  <dd id="sent-reply"></dd>
+                </div>
+                <div id="sent-dropoff-row" hidden>
+                  <dt>Drop-off day</dt>
+                  <dd id="sent-dropoff"></dd>
+                </div>
+              </dl>
+              <p class="note">
+                Opening hours: Monday to Saturday, 8am to 5:30pm.
+              </p>
+              <button type="button" class="btn btn-secondary" id="send-another">
+                Send another request
+              </button>
+            </div>
             <p class="note">
               No WhatsApp or no mobile data?
               <a href="sms:+233244000001">Text us on 0244&nbsp;000&nbsp;001</a>

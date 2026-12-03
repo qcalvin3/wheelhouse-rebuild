@@ -181,16 +181,21 @@ if (requestForm) {
   });
 
   // === Sending (Web3Forms) and telling the customer what happened ===
-  const successBox = requestForm.querySelector("#form-success");
   const failureBox = requestForm.querySelector("#form-failure");
   const sendButton = requestForm.querySelector('button[type="submit"]');
+  const whatsAppButton = requestForm.querySelector("#whatsapp-fallback");
+  const sendingNote = requestForm.querySelector("#sending-note");
+  const sentView = document.querySelector("#request-sent");
+  const sentTitle = document.querySelector("#request-sent-title");
+  const sendAnotherButton = document.querySelector("#send-another");
   const WHATSAPP_NUMBER = "233244000001";
+  let isSending = false;
 
-  // How the "Sent" message names each reply method
-  const REPLY_WORDS = {
-    WhatsApp: "on WhatsApp",
-    SMS: "by text message",
-    "Phone call": "by phone",
+  // How each reply method reads in the summary
+  const REPLY_LABELS = {
+    WhatsApp: "WhatsApp",
+    SMS: "Text message (SMS)",
+    "Phone call": "Phone call",
   };
 
   // Everything the customer typed, as one readable message for WhatsApp
@@ -207,75 +212,105 @@ if (requestForm) {
       lines.push(`Drop-off day: ${data.get("dropoff")}`);
     }
     lines.push(`Please reply: ${data.get("reply")}`);
-    return lines.join("\n");
+    // Leave out details the customer didn't fill in
+    return lines.filter((line) => !line.endsWith(": ")).join("\n");
   };
 
-  // Fill a message box: a mark (hidden from screen readers), a bold first
-  // line, then a sentence. textContent only, so nothing typed can run as code.
-  const fillPanel = (box, panelClass, symbol, title, text) => {
-    box.className = `status-panel ${panelClass}`;
-    const mark = document.createElement("span");
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = symbol;
-    const heading = document.createElement("strong");
-    heading.textContent = title;
-    const firstLine = document.createElement("p");
-    firstLine.append(mark, " ", heading);
-    const secondLine = document.createElement("p");
-    secondLine.textContent = text;
-    box.replaceChildren(firstLine, secondLine);
+  // "2026-12-05" becomes "Saturday 5 December"
+  const formatDay = (value) => {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
   };
 
-  const clearMessages = () => {
-    for (const box of [successBox, failureBox]) {
-      box.className = "";
-      box.removeAttribute("tabindex");
-      box.replaceChildren();
+  // Alert icon: a circle with "!", drawn as shapes and hidden from screen readers
+  const makeAlertIcon = () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.classList.add("failure-icon");
+    svg.innerHTML =
+      '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<path d="M12 7v6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<circle cx="12" cy="17" r="1.4" fill="currentColor"/>';
+    return svg;
+  };
+
+  const hideFailure = () => {
+    failureBox.replaceChildren();
+    whatsAppButton.hidden = true;
+    whatsAppButton.removeAttribute("href");
+  };
+
+  // A brand-new panel every time, so its rise-and-shake plays once per failure
+  const showFailed = () => {
+    const panel = document.createElement("div");
+    panel.className = "failure-panel";
+    panel.tabIndex = -1;
+    const title = document.createElement("p");
+    title.className = "failure-title";
+    title.textContent = "We couldn't send your request";
+    const text = document.createElement("p");
+    text.textContent =
+      "Your details haven't been lost. Please try again or contact Kwame directly on WhatsApp.";
+    panel.append(makeAlertIcon(), title, text);
+    failureBox.replaceChildren(panel);
+
+    whatsAppButton.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSummary())}`;
+    whatsAppButton.hidden = false;
+    sendButton.textContent = "Try again";
+    // Read out by screen readers, scrolled into view, and Tab goes to "Try again"
+    panel.focus();
+  };
+
+  // While sending: spinner + words, button locked, note underneath
+  const setSending = (sending) => {
+    isSending = sending;
+    sendButton.disabled = sending;
+    sendingNote.hidden = !sending;
+    if (sending) {
+      const spinner = document.createElement("span");
+      spinner.className = "spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      sendButton.replaceChildren(spinner, "Sending your request\u2026");
     }
   };
 
-  // Move focus to a message box: this also scrolls it into view, which matters
-  // on phones where "Sent" appears above the button that was just pressed
-  const focusBox = (box) => {
-    box.tabIndex = -1;
-    box.focus();
+  // Swap the form for the confirmation view, filled with what was really sent
+  const showSent = (data) => {
+    sentView.querySelector("#sent-service").textContent = data.service;
+    sentView.querySelector("#sent-reply").textContent =
+      REPLY_LABELS[data.reply] ?? data.reply;
+    const dropoffRow = sentView.querySelector("#sent-dropoff-row");
+    dropoffRow.hidden = !data.dropoff;
+    if (data.dropoff) {
+      sentView.querySelector("#sent-dropoff").textContent = formatDay(
+        data.dropoff
+      );
+    }
+    requestForm.hidden = true;
+    sentView.hidden = false;
+    // Read out straight away, and keyboard users start from here
+    sentTitle.focus();
   };
 
-  const showSent = (reply) => {
-    fillPanel(
-      successBox,
-      "success-panel",
-      "\u2713",
-      "Sent.",
-      `Kwame will reply ${REPLY_WORDS[reply] ?? "soon"} during opening hours, Monday to Saturday, 8am to 5:30pm.`
-    );
-    focusBox(successBox);
-  };
-
-  const showFailed = () => {
-    fillPanel(
-      failureBox,
-      "failure-panel",
-      "!",
-      "Your request didn't send.",
-      "Your details are still here. Try again, or send it on WhatsApp instead."
-    );
-    const whatsAppLink = document.createElement("a");
-    whatsAppLink.className = "btn btn-secondary";
-    whatsAppLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSummary())}`;
-    whatsAppLink.textContent = "Send on WhatsApp instead";
-    failureBox.append(whatsAppLink);
-    focusBox(failureBox);
-  };
-
-  // While sending: the button can't be pressed twice, and says so
-  const setSending = (sending) => {
-    sendButton.disabled = sending;
-    sendButton.textContent = sending ? "Sending\u2026" : "Send request";
-  };
+  // "Send another request": back to an empty form, starting at the first field
+  sendAnotherButton.addEventListener("click", () => {
+    sentView.hidden = true;
+    requestForm.hidden = false;
+    fields.name.focus();
+  });
 
   const sendRequest = async () => {
-    clearMessages();
+    // A second tap while sending does nothing
+    if (isSending) {
+      return;
+    }
+    hideFailure();
     setSending(true);
     const data = Object.fromEntries(new FormData(requestForm));
     for (const key of ["name", "phone", "message"]) {
@@ -305,7 +340,8 @@ if (requestForm) {
 
     if (sent) {
       requestForm.reset();
-      showSent(data.reply);
+      sendButton.textContent = "Send request";
+      showSent(data);
     } else {
       showFailed();
     }

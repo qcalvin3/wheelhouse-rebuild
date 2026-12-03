@@ -902,6 +902,203 @@ address p,
     width: 100%;
   }
 }
+/* Feedback states: sending, failed and sent. The only animations on the
+   site: short entrances (150 to 250ms), one gentle shake on failure and a
+   spinner while sending. All switched off for prefers-reduced-motion. */
+
+/* Room between the spinner and the button text */
+#request .message-form .btn {
+  gap: var(--space-2);
+}
+
+/* Sending: a small spinning ring in the button's own text colour */
+#request .spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: wh-spin 0.8s linear infinite;
+}
+
+#request .message-form .sending-note {
+  text-align: center;
+}
+
+/* Failed: white panel, red border, alert icon; rises in, then shakes once */
+#request .message-form .failure-panel {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-2);
+  align-items: start;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  animation:
+    wh-rise-in 200ms ease-out,
+    wh-shake 300ms ease-in-out 200ms 1;
+}
+
+#request .message-form .failure-icon {
+  grid-row: span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-error);
+}
+
+#request .message-form .failure-title {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* Sent: the form is replaced by a calm confirmation view */
+#request .request-sent {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  animation: wh-fade-in 200ms ease-out;
+}
+
+#request .request-sent h3,
+#request .request-sent p {
+  margin: 0;
+}
+
+#request .request-sent h3 {
+  font-size: var(--font-size-h3);
+}
+
+/* Green tick in a light-green circle; scales up slightly as it appears */
+#request .request-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  animation: wh-pop 250ms ease-out;
+}
+
+/* What was sent: a small white panel with thin dividers */
+#request .request-summary {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+#request .request-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+#request .request-summary > div + div {
+  border-top: 1px solid var(--color-border);
+}
+
+#request .request-summary dt {
+  color: var(--color-muted);
+}
+
+#request .request-summary dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+#request .request-sent .btn {
+  width: 100%;
+  max-width: 24rem;
+}
+
+@media (min-width: 48rem) {
+  #request .request-sent {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+@keyframes wh-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wh-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wh-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* At most 3px each way, once */
+@keyframes wh-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes wh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* People who ask their device for less motion get no movement at all;
+   the button text still says it's sending */
+@media (prefers-reduced-motion: reduce) {
+  #request .spinner,
+  #request .message-form .failure-panel,
+  #request .request-sent,
+  #request .request-sent-icon {
+    animation: none;
+  }
+}
 /* Keep the "hidden" attribute working on elements that set their own display,
    like .btn (used by the SMS button until script.js shows it) */
 [hidden] {

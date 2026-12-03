@@ -775,6 +775,133 @@ address p,
     display: none;
   }
 }
+/* Message Kwame (block 10) as one component: shared heading, quick WhatsApp
+   messages and the request form. Uses its own layout class so the shared
+   .split used by other sections is untouched. */
+#request .request-layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+#request .request-header {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+}
+
+#request .request-header h2,
+#request .request-header p,
+#request .request-quick h3,
+#request .request-quick p {
+  margin: 0;
+}
+
+#request .request-quick {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+#request .request-quick h3 {
+  font-size: var(--font-size-h3);
+}
+
+/* Quick messages: two per row on phones, each still at least 44px tall */
+#request .quick-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+#request .quick-msg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The form as one calm panel: warm page background, existing border and radius */
+#request .message-form {
+  max-width: none;
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+@media (min-width: 48rem) {
+  /* Tablet: quick messages flow at their natural width */
+  #request .quick-list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  #request .quick-msg {
+    width: auto;
+    height: auto;
+  }
+
+  #request .message-form {
+    padding: var(--space-4);
+  }
+
+  /* Send stays full width inside the panel */
+  #request .message-form .form-actions .btn {
+    width: 100%;
+  }
+
+  /* Paired fields share four rows (label, hint, box, error), so the boxes
+     line up even when only one field has a hint */
+  #request .message-form .field-row {
+    grid-template-rows: repeat(4, auto);
+    row-gap: var(--space-1);
+  }
+
+  #request .message-form .field-row > .field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+
+  #request .message-form .field-row > .field > label {
+    grid-row: 1;
+  }
+
+  #request .message-form .field-row > .field > .note {
+    grid-row: 2;
+  }
+
+  #request .message-form .field-row > .field > input,
+  #request .message-form .field-row > .field > select {
+    grid-row: 3;
+  }
+
+  #request .message-form .field-row > .field > .field-error {
+    grid-row: 4;
+  }
+}
+
+@media (min-width: 64rem) {
+  /* Laptop: 35:65, heading across both columns */
+  #request .request-layout {
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    column-gap: var(--space-6);
+    row-gap: var(--space-5);
+    align-items: start;
+  }
+
+  #request .request-header {
+    grid-column: 1 / -1;
+  }
+
+  /* Narrow left column: one full-width quick message per row */
+  #request .quick-list {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  #request .quick-msg {
+    width: 100%;
+  }
+}
 /* Keep the "hidden" attribute working on elements that set their own display,
    like .btn (used by the SMS button until script.js shows it) */
 [hidden] {

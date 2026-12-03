@@ -797,6 +797,11 @@ address p,
     border: 0;
     box-shadow: none;
   }
+
+  .site-nav ul a {
+    padding-inline: var(--space-2);
+    white-space: nowrap; /* one line each, so the header keeps its height */
+  }
 }
 
 /* Laptops and up: about 1024px */

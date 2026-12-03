@@ -284,4 +284,19 @@ if (form) {
       }
     });
   }
+
+  // Links with data-service ("Ask for a quote"): pick that service, show
+  // the form and put the cursor in the first box.
+  // Without JavaScript the link still jumps to the form
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-service]");
+    if (!link) {
+      return;
+    }
+    event.preventDefault();
+    serviceField.value = link.dataset.service;
+    clearError(serviceField);
+    document.querySelector("#form-title").scrollIntoView();
+    nameField.focus({ preventScroll: true });
+  });
 }

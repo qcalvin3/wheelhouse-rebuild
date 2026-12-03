@@ -738,32 +738,6 @@ address p,
   text-align: left;
 }
 
-/* Sent and failed message boxes */
-#request .message-form .status-panel {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 2px solid;
-  border-radius: var(--radius);
-}
-
-#request .message-form .success-panel {
-  color: var(--color-success);
-  border-color: var(--color-success);
-  background: var(--color-success-soft);
-}
-
-#request .message-form .failure-panel {
-  color: var(--color-error);
-  border-color: var(--color-error);
-  background: var(--color-surface);
-}
-
-#request .message-form .status-panel .btn {
-  justify-self: start;
-  max-width: 100%;
-}
-
 @media (min-width: 48rem) {
   #request .message-form .form-actions .btn {
     width: auto;

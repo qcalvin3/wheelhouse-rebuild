@@ -20,6 +20,8 @@
   --color-focus-on-dark: #f7f6f3; /* light focus ring for dark areas: footer and hero */
   --color-border: #e0dcd5;
   --color-error: #a4161a; /* error text and borders: 7.75:1 on white */
+  --color-success: #1e6b3a; /* "Sent" text and border: 6.52:1 on white */
+  --color-success-soft: #edf6ef; /* "Sent" background: 5.91:1 with the text */
 
   /* Type */
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -643,6 +645,47 @@ address p,
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+/* "Sent" and "Didn't send" panels under the form */
+.form-panel {
+  max-width: 32rem;
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid;
+  border-radius: var(--radius);
+}
+
+.form-panel p {
+  margin: 0;
+}
+
+.form-panel-title {
+  font-weight: 700;
+}
+
+.form-panel--sent {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.form-panel--sent .form-panel-title::before {
+  content: "✓ " / ""; /* the "/ ''" stops screen readers reading "check mark" */
+}
+
+.form-panel .btn {
+  margin-top: var(--space-3);
+}
+
+.form-panel--failed {
+  border-color: var(--color-error);
+  background: var(--color-surface);
+  color: var(--color-error);
+}
+
+.form-panel--failed .form-panel-title::before {
+  content: "! " / "";
 }
 
 /* Keep the "hidden" attribute working on elements that set their own display,

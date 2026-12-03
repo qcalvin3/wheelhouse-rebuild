@@ -7,6 +7,16 @@ const GHANA_PHONE = /^(0|\+?233)\d{9}$/;
 // Give up after 15 seconds, so a slow connection never leaves the customer waiting
 const SEND_TIMEOUT_MS = 15000;
 
+// How each reply choice reads in a sentence: "Kwame will reply on WhatsApp"
+const REPLY_WORDS = {
+  WhatsApp: "on WhatsApp",
+  "Text message (SMS)": "by text message",
+  "Phone call": "with a phone call",
+};
+
+// Kwame's WhatsApp number, in the international format wa.me needs
+const WHATSAPP_NUMBER = "233244000001";
+
 // Today's date as "YYYY-MM-DD", the same format the date box uses.
 // toISOString() gives the date in UTC, and Ghana is on UTC all year,
 // so this is today in Kumasi wherever the customer is
@@ -119,6 +129,78 @@ if (form) {
     sendButton.textContent = isSending ? "Sending…" : sendLabel;
   }
 
+  const statusArea = document.querySelector("#form-status");
+  const alertArea = document.querySelector("#form-alert");
+
+  // Remove an old "Sent" or "Didn't send", so only the latest result shows
+  function clearMessages() {
+    statusArea.replaceChildren();
+    alertArea.replaceChildren();
+  }
+
+  // The whole request as one WhatsApp message, so nothing has to be retyped
+  function whatsappLink() {
+    const data = buildRequest();
+    const message = [
+      "Hi Kwame, I tried to send this from your website:",
+      `Name: ${data.name}`,
+      `Phone: ${data.phone}`,
+      `Service: ${data.service}`,
+      `Problem: ${data.message}`,
+      `Drop-off day: ${data.dropoff}`,
+      `Reply by: ${data.reply}`,
+    ].join("\n");
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  }
+
+  // One message panel: a bold first line, then a detail line
+  function makePanel(kind, titleText, detailText) {
+    const panel = document.createElement("div");
+    panel.className = `form-panel form-panel--${kind}`;
+
+    const title = document.createElement("p");
+    title.className = "form-panel-title";
+    title.textContent = titleText;
+
+    const detail = document.createElement("p");
+    detail.textContent = detailText;
+
+    panel.append(title, detail);
+    return panel;
+  }
+
+  // "Sent": a calm message, read out when the screen reader is free
+  function showSent(replyBy) {
+    statusArea.replaceChildren(
+      makePanel(
+        "sent",
+        "Sent.",
+        `Kwame will reply ${REPLY_WORDS[replyBy] ?? "soon"} during opening hours, Monday to Saturday, 8am to 5:30pm.`
+      )
+    );
+  }
+
+  // "Didn't send": read out straight away, because the customer needs to act
+  function showFailed() {
+    const panel = makePanel(
+      "failed",
+      "Your request didn't send.",
+      "Your details are still here. Try again, or send it on WhatsApp instead."
+    );
+
+    const link = document.createElement("a");
+    link.className = "btn btn-secondary";
+    link.textContent = "Send on WhatsApp instead";
+    link.href = whatsappLink();
+    // Rebuild on tap, in case they corrected something after the failure
+    link.addEventListener("click", () => {
+      link.href = whatsappLink();
+    });
+
+    panel.append(link);
+    alertArea.replaceChildren(panel);
+  }
+
   // What Kwame's email will contain: every field in the form, tidied up
   function buildRequest() {
     const data = Object.fromEntries(new FormData(form));
@@ -169,6 +251,8 @@ if (form) {
     // Stop the browser posting the form, so we can check it first
     event.preventDefault();
 
+    clearMessages();
+
     // Run every check (not just up to the first failure), so all errors show at once
     const failed = checks.filter((item) => !item.check());
 
@@ -183,9 +267,11 @@ if (form) {
     const sent = await sendRequest();
     setSending(false);
     if (sent) {
-      // Step 4.4: tell the customer it was sent, and clear the form
+      showSent(form.elements.reply.value);
+      form.reset();
     } else {
-      // Step 4.4: tell the customer it didn't send, and keep their details
+      // tell the customer it didn't send, and keep their details
+      showFailed();
     }
   });
 

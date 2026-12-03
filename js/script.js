@@ -348,6 +348,19 @@ if (requestForm) {
       window.location.href = `sms:${smsButton.dataset.number}?body=${encodeURIComponent(buildSummary())}`;
     });
   }
+  // === Links that start a request for a service ("Ask for a quote") ===
+  // Without JavaScript they just jump to the form. With it, they also pick
+  // the service and put the cursor where the customer types next.
+  for (const link of document.querySelectorAll("a[data-service]")) {
+    link.addEventListener("click", () => {
+      // If the confirmation view is showing, bring the form back first
+      sentView.hidden = true;
+      requestForm.hidden = false;
+      fields.service.value = link.dataset.service;
+      clearError(fields.service);
+      fields.message.focus();
+    });
+  }
   requestForm.addEventListener("submit", (event) => {
     // Stop the browser's own send; we decide when it's ready
     event.preventDefault();

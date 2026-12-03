@@ -46,6 +46,9 @@
   --radius: 6px;
   --step-marker-offset: -0.125rem; /* -2px optical alignment with first line of step text */
   --icon-optical-offset: 0.1em; /* aligns 1.25em icon with 1.5 line-height text */
+  --color-error: #a4161a; /* 7.75:1 on white: error text and borders */
+  --color-success: #1e6b3a; /* 6.52:1 on white: Sent message */
+  --color-success-soft: #edf6ef; /* Sent message background */
 }
 
 /* ---------- 2. Base ---------- */
@@ -548,35 +551,230 @@ address p,
   color: var(--color-primary-dark);
 }
 
-/* Message form (block 10) */
-.message-form {
+/* Message form (block 10): request form and its states
+   (errors, sending, sent, failed, returning customer) */
+#request .message-form {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   max-width: 32rem;
   margin-bottom: var(--space-3);
 }
 
-.message-form label {
+#request .message-form,
+#request .message-form * {
+  box-sizing: border-box;
+}
+
+#request .message-form h3,
+#request .message-form p {
+  margin: 0;
+}
+
+#request .message-form h3 {
+  font-size: var(--font-size-h3);
+}
+
+#request .message-form .field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+#request .message-form label,
+#request .message-form legend {
   font-weight: 700;
 }
 
-.message-form textarea {
+#request .message-form input:not([type="radio"]),
+#request .message-form select,
+#request .message-form textarea {
   width: 100%;
+  min-width: 0;
+  min-height: var(--tap-target);
   padding: var(--space-2) var(--space-3);
   border: 2px solid var(--color-muted); /* 3:1 or better, so the box edge is visible */
   border-radius: var(--radius);
   font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+#request .message-form textarea {
   resize: vertical;
 }
 
-/* WhatsApp and SMS buttons side by side, wrapping on small screens */
-.form-actions {
+/* The dropdown keeps working natively; only its arrow is redrawn, so it can
+   sit the same distance from the border as the text does on the left */
+#request .message-form select {
+  appearance: none;
+  padding-inline-end: calc(var(--space-3) + 1.5rem);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23505050' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  background-size: 1.25rem;
+}
+
+/* Windows high-contrast mode hides background pictures, so bring back the
+   browser's own arrow there */
+@media (forced-colors: active) {
+  #request .message-form select {
+    appearance: auto;
+  }
+}
+
+/* A wrong field gets a thicker red border, plus the error text and "!" below
+   it, so the error never relies on colour alone */
+#request .message-form input[aria-invalid="true"]:not([type="radio"]),
+#request .message-form textarea[aria-invalid="true"],
+#request .message-form select[aria-invalid="true"] {
+  border: 3px solid var(--color-error);
+}
+
+#request .message-form .field-error {
+  color: var(--color-error);
+  font-size: var(--font-size-small);
+}
+
+/* Error lines and message boxes stay empty until script.js fills them;
+   hide them while empty so they don't add extra gaps */
+#request .message-form .field-error:empty,
+#request .message-form [role="status"]:empty,
+#request .message-form [role="alert"]:empty {
+  display: none;
+}
+
+#request .message-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+#request .message-form legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+#request .message-form .reply-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+#request .message-form input[type="radio"] {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+/* Layout refinements: a compact request form, not a questionnaire */
+
+/* Heading and intro read as one group */
+#request .message-form .form-intro {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Pairs of short fields (name and phone, service and day): stacked on phones */
+#request .message-form .field-row {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Reply options: stacked on phones, each a full 44px tap target */
+#request .message-form .reply-options {
+  display: grid;
+}
+
+/* From 48rem the form is capped at 32rem wide, so short pairs fit side by
+   side; align-items: start keeps the two input boxes level */
+@media (min-width: 48rem) {
+  #request .message-form .field-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  #request .message-form .reply-options {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+  }
+}
+/* Buttons full width on phones, side by side from 48rem */
+#request .message-form .form-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
 
+#request .message-form .form-actions .btn {
+  width: 100%;
+}
+
+/* While sending: the button stays readable but can't be pressed twice */
+#request .message-form .btn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  background: var(--color-primary-dark);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary-dark);
+}
+
+/* "Not you? Clear my details" looks like a link but is a button */
+#request .message-form .clear-details {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Sent and failed message boxes */
+#request .message-form .status-panel {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid;
+  border-radius: var(--radius);
+}
+
+#request .message-form .success-panel {
+  color: var(--color-success);
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+#request .message-form .failure-panel {
+  color: var(--color-error);
+  border-color: var(--color-error);
+  background: var(--color-surface);
+}
+
+#request .message-form .status-panel .btn {
+  justify-self: start;
+  max-width: 100%;
+}
+
+@media (min-width: 48rem) {
+  #request .message-form .form-actions .btn {
+    width: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  #request .message-form .sms-action {
+    display: none;
+  }
+}
 /* Keep the "hidden" attribute working on elements that set their own display,
    like .btn (used by the SMS button until script.js shows it) */
 [hidden] {

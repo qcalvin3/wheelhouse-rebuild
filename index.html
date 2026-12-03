@@ -481,12 +481,18 @@
               id="request-form"
               action="https://api.web3forms.com/submit"
               method="POST"
+              aria-labelledby="request-form-title"
             >
-              <h3 id="request-form-title">Or send Kwame a repair request</h3>
-              <p class="note">
-                It goes straight to Kwame's inbox. Every field is needed unless
-                it says (optional).
-              </p>
+              <div class="form-intro">
+                <h3 id="request-form-title">Or send Kwame a request</h3>
+                <p class="note">
+                  Kwame replies during opening hours, Monday to Saturday, 8am to
+                  5:30pm.
+                </p>
+              </div>
+
+              <!-- "Sent" message, filled in by script.js -->
+              <div id="form-success" role="status"></div>
 
               <!-- Web3Forms settings (the key only says which inbox to send to) -->
               <input
@@ -513,58 +519,86 @@
                 autocomplete="off"
               />
 
-              <div class="field">
-                <label for="name">Your name</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  autocomplete="name"
-                  required
-                  aria-describedby="name-error"
-                />
-                <p class="field-error" id="name-error"></p>
+              <!-- Who: side by side from 48rem -->
+              <div class="field-row">
+                <div class="field">
+                  <label for="name">Your name</label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    autocomplete="name"
+                    required
+                    aria-describedby="name-error"
+                  />
+                  <p class="field-error" id="name-error"></p>
+                </div>
+
+                <div class="field">
+                  <label for="phone">Phone number</label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    required
+                    aria-describedby="phone-hint phone-error"
+                  />
+                  <p class="note" id="phone-hint">For example 024 400 0001</p>
+                  <p class="field-error" id="phone-error"></p>
+                </div>
               </div>
 
-              <div class="field">
-                <label for="phone">Phone number</label>
-                <p class="note" id="phone-hint">For example 024 400 0001</p>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  autocomplete="tel"
-                  inputmode="tel"
-                  required
-                  aria-describedby="phone-hint phone-error"
-                />
-                <p class="field-error" id="phone-error"></p>
-              </div>
+              <!-- Returning customer line, shown by script.js -->
+              <p class="note" id="returning-note" hidden>
+                Welcome back, <span id="returning-name"></span>.
+                <button type="button" class="clear-details" id="clear-details">
+                  Not you? Clear my details
+                </button>
+              </p>
 
-              <div class="field">
-                <label for="service">Service</label>
-                <select
-                  id="service"
-                  name="service"
-                  required
-                  aria-describedby="service-error"
-                >
-                  <option value="">Choose a service</option>
-                  <option>Tyre and tube replacement</option>
-                  <option>Basic tune-up</option>
-                  <option>Brake overhaul</option>
-                  <option>Gear system overhaul</option>
-                  <option>Full bike rebuild</option>
-                  <option>Custom builds</option>
-                  <option>Something else</option>
-                </select>
-                <p class="field-error" id="service-error"></p>
+              <!-- What and when: side by side from 48rem -->
+              <div class="field-row">
+                <div class="field">
+                  <label for="service">Service</label>
+                  <select
+                    id="service"
+                    name="service"
+                    required
+                    aria-describedby="service-error"
+                  >
+                    <option value="">Choose a service</option>
+                    <option>Tyre and tube replacement</option>
+                    <option>Basic tune-up</option>
+                    <option>Brake overhaul</option>
+                    <option>Gear system overhaul</option>
+                    <option>Full bike rebuild</option>
+                    <option>Custom builds</option>
+                    <option>Something else</option>
+                  </select>
+                  <p class="field-error" id="service-error"></p>
+                </div>
+
+                <div class="field">
+                  <label for="dropoff">Drop-off day (optional)</label>
+                  <input
+                    type="date"
+                    id="dropoff"
+                    name="dropoff"
+                    aria-describedby="dropoff-hint dropoff-error"
+                  />
+                  <p class="note" id="dropoff-hint">
+                    We're open Monday to Saturday. Walk-ins are welcome too.
+                  </p>
+                  <p class="field-error" id="dropoff-error"></p>
+                </div>
               </div>
 
               <div class="field">
                 <label for="message">What's wrong with the bike?</label>
                 <p class="note" id="message-hint">
-                  For example: back wheel shakes when I ride.
+                  For example: back wheel shakes when I ride
                 </p>
                 <textarea
                   id="message"
@@ -576,59 +610,49 @@
                 <p class="field-error" id="message-error"></p>
               </div>
 
-              <div class="field">
-                <label for="dropoff">Drop-off day (optional)</label>
-                <p class="note" id="dropoff-hint">Open Monday to Saturday.</p>
-                <input
-                  type="date"
-                  id="dropoff"
-                  name="dropoff"
-                  aria-describedby="dropoff-hint dropoff-error"
-                />
-                <p class="field-error" id="dropoff-error"></p>
-              </div>
-
-              <fieldset class="field">
+              <fieldset>
                 <legend>How should Kwame reply?</legend>
-                <label>
-                  <input
-                    type="radio"
-                    name="reply"
-                    value="WhatsApp"
-                    checked
-                    required
-                  />
-                  WhatsApp
-                </label>
-                <label>
-                  <input type="radio" name="reply" value="SMS" />
-                  Text (SMS)
-                </label>
-                <label>
-                  <input type="radio" name="reply" value="Phone call" />
-                  Phone call
-                </label>
+                <!-- Stacked on phones, in one line from 48rem -->
+                <div class="reply-options">
+                  <label class="reply-option">
+                    <input
+                      type="radio"
+                      name="reply"
+                      value="WhatsApp"
+                      checked
+                      required
+                    />
+                    WhatsApp
+                  </label>
+                  <label class="reply-option">
+                    <input type="radio" name="reply" value="SMS" />
+                    Text message (SMS)
+                  </label>
+                  <label class="reply-option">
+                    <input type="radio" name="reply" value="Phone call" />
+                    Phone call
+                  </label>
+                </div>
               </fieldset>
+
+              <!-- "Didn't send" message and WhatsApp fallback, filled in by script.js -->
+              <div id="form-failure" role="alert"></div>
 
               <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
                   Send request
                 </button>
-                <!-- Shown by script.js on phones only; turns the problem into a text (SMS) -->
+                <!-- Shown by script.js on phones only; sends the problem as a text (SMS) -->
                 <button
                   type="button"
-                  class="btn btn-secondary"
+                  class="btn btn-secondary sms-action"
                   id="send-sms"
                   data-number="+233244000001"
                   hidden
                 >
-                  Send as a text (SMS)
+                  Send as a text instead
                 </button>
               </div>
-
-              <!-- Filled in by script.js after sending -->
-              <p class="form-message" id="form-success" role="status"></p>
-              <div class="form-message" id="form-failure" role="alert"></div>
             </form>
             <p class="note">
               No WhatsApp or no mobile data?

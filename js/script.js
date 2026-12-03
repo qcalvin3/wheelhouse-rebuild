@@ -1,3 +1,5 @@
+import "./request-form.js";
+
 // Wheelhouse Bike Repair: script.js
 
 // === Menu: links in the header on wider screens; on phones a pop-up that

@@ -49,27 +49,6 @@ if (menu) {
   });
 }
 
-// === Text message (SMS) option ===
-// For riders without WhatsApp or mobile data, and Deaf riders who can't call.
-// The button stays hidden if this script doesn't run; the plain "Text us"
-// link under the form still works on any phone.
-const smsButton = document.querySelector("#send-sms");
-const messageBox = document.querySelector("#message");
-
-if (smsButton && messageBox) {
-  smsButton.hidden = false;
-
-  smsButton.addEventListener("click", () => {
-    // Same "please fill in this field" message as the WhatsApp button
-    if (!messageBox.reportValidity()) {
-      return;
-    }
-    // Standard SMS link format (RFC 5724): sms:number?body=message
-    const message = encodeURIComponent(messageBox.value.trim());
-    window.location.href = `sms:${smsButton.dataset.number}?body=${message}`;
-  });
-}
-
 // === Repair request form: checking before sending ===
 const requestForm = document.querySelector("#request-form");
 
@@ -346,6 +325,29 @@ if (requestForm) {
       showFailed();
     }
   };
+  // === Text message (SMS): touch phones only ===
+  // A "coarse pointer" means a finger on a touch screen, where a texting app
+  // exists. On laptops, sms: links only open a "pick an app" prompt, so the
+  // button stays hidden there. The "Text us" link under the form still works.
+  const smsButton = requestForm.querySelector("#send-sms");
+  const isTouchScreen = window.matchMedia("(pointer: coarse)").matches;
+
+  if (smsButton && isTouchScreen) {
+    smsButton.hidden = false;
+
+    smsButton.addEventListener("click", () => {
+      // Same rule as the form: spaces only counts as empty
+      const problem = checkField(fields.message);
+      if (problem) {
+        showError(fields.message, problem);
+        fields.message.focus();
+        return;
+      }
+      clearError(fields.message);
+      // Standard SMS link format (RFC 5724): sms:number?body=message
+      window.location.href = `sms:${smsButton.dataset.number}?body=${encodeURIComponent(buildSummary())}`;
+    });
+  }
   requestForm.addEventListener("submit", (event) => {
     // Stop the browser's own send; we decide when it's ready
     event.preventDefault();

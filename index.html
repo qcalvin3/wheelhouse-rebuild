@@ -528,6 +528,17 @@
                 autocomplete="off"
               />
 
+              <!-- Returning customer banner, shown by script.js -->
+              <div class="returning-banner" id="returning-note" hidden>
+                <p class="returning-title">
+                  Welcome back, <span id="returning-name"></span>!
+                </p>
+                <p>We've filled in your contact details for you.</p>
+                <button type="button" class="clear-details" id="clear-details">
+                  Not you? Clear my details
+                </button>
+              </div>
+
               <!-- Who: side by side from 48rem -->
               <div class="field-row">
                 <div class="field">
@@ -559,14 +570,6 @@
                 </div>
               </div>
 
-              <!-- Returning customer line, shown by script.js -->
-              <p class="note" id="returning-note" hidden>
-                Welcome back, <span id="returning-name"></span>.
-                <button type="button" class="clear-details" id="clear-details">
-                  Not you? Clear my details
-                </button>
-              </p>
-
               <!-- What and when: side by side from 48rem -->
               <div class="field-row">
                 <div class="field">
@@ -592,7 +595,7 @@
                 <div class="field">
                   <label for="dropoff">Drop-off day (optional)</label>
                   <p class="note" id="dropoff-hint">
-                    We're open Monday to Saturday. Walk-ins are welcome too.
+                    Walk-ins are welcome too.
                   </p>
                   <input
                     type="date"

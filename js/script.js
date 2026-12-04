@@ -110,6 +110,11 @@ if (requestForm) {
       case "message":
         return value ? "" : "Tell Kwame what's wrong with the bike";
       case "dropoff":
+        // A half-typed date reads as "" but the browser flags it as badInput,
+        // so it isn't let through as "no day chosen"
+        if (field.validity.badInput) {
+          return "Finish the date, or clear it";
+        }
         return checkDay(value);
       default:
         return "";

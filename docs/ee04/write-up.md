@@ -51,7 +51,7 @@ With JavaScript, the form sends with `fetch`, using `async` / `await` to wait fo
 
 - **"Sent" only when Web3Forms confirms it:** `response.ok && result.success === true`. Anything else counts as failed.
 - **`try` / `catch`:** no internet makes `fetch` throw, and the catch turns that into the failure message instead of a broken page.
-- **`AbortSignal.timeout(15000)`:** if there's no answer in 15 seconds, it gives up and treats it as failed.
+- **`AbortController` with a 15-second `setTimeout`:** if there's no answer in 15 seconds, it gives up and treats it as failed. I first used `AbortSignal.timeout(15000)`, but Emma found in review that it doesn't exist before iOS 16, so every send failed on older iPhones. `AbortController` works back to iOS 12 (fixed in `d8023f3`).
 - **No double sends:** the button is disabled while sending, and an `isSending` flag ignores a second tap.
 - The email subject includes the customer's name, so Kwame can scan his inbox.
 
@@ -156,3 +156,10 @@ ESLint also caught a real mistake before it was committed: `no-useless-assignmen
 | `4be25ed` style(form): show returning customers a welcome banner            | Banner design, no empty gaps                                     |
 | `68ec4b5` refactor(form): remove unused message box styles                  | Tidy-up                                                          |
 | `793cae6` docs(ee04): add after screenshots                                 | Evidence after the change                                        |
+| `1250678` docs(ee04): restore the before-01 screenshot name                 | Fixed an accidental rename                                       |
+| `935678e` docs(ee04): add write-up                                          | This write-up                                                    |
+| `d8023f3` fix(form): use AbortController for the send timeout               | Review 1 (blocking): sends failed before iOS 16                  |
+| `73b47e5` fix(form): keep focus in the message box after Ask for a quote    | Review 2: focus lost after the jump                              |
+| `b828595` fix(form): flag a half-typed drop-off date                        | Review 3: `validity.badInput`                                    |
+| `4ee3f26` fix(form): keep the WhatsApp message in step with the form        | Review 4: link rebuilt on every change                           |
+| `a1cbfbd` fix(form): focus Try again instead of the failure panel           | Review 5: failure read out once                                  |

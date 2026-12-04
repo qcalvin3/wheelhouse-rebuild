@@ -173,6 +173,17 @@ if (requestForm) {
   const sentTitle = document.querySelector("#request-sent-title");
   const sendAnotherButton = document.querySelector("#send-another");
   const WHATSAPP_NUMBER = "233244000001";
+
+  // The WhatsApp message is rebuilt from the form each time, so edits made
+  // after a failed send are in it too
+  const updateWhatsAppLink = () => {
+    whatsAppButton.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSummary())}`;
+  };
+  requestForm.addEventListener("input", () => {
+    if (!whatsAppButton.hidden) {
+      updateWhatsAppLink();
+    }
+  });
   let isSending = false;
 
   // How each reply method reads in the summary
@@ -244,7 +255,7 @@ if (requestForm) {
     panel.append(makeAlertIcon(), title, text);
     failureBox.replaceChildren(panel);
 
-    whatsAppButton.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSummary())}`;
+    updateWhatsAppLink();
     whatsAppButton.hidden = false;
     sendButton.textContent = "Try again";
     // Read out by screen readers, scrolled into view, and Tab goes to "Try again"

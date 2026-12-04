@@ -299,6 +299,11 @@ if (requestForm) {
     }
     data.subject = `New repair request from ${data.name}`;
 
+    // AbortSignal.timeout() isn't in older Safari (before iOS 16), so the
+    // 15-second limit is built from AbortController, which works back to iOS 12
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+
     let sent = false;
     try {
       const response = await fetch(requestForm.action, {
@@ -308,7 +313,7 @@ if (requestForm) {
           Accept: "application/json",
         },
         body: JSON.stringify(data),
-        signal: AbortSignal.timeout(15000),
+        signal: controller.signal,
       });
       const result = await response.json();
       // "Sent" only when Web3Forms itself confirms it
@@ -316,6 +321,7 @@ if (requestForm) {
     } catch {
       // No internet, the 15-second timeout, or a broken reply: sent stays false
     } finally {
+      clearTimeout(timer);
       setSending(false);
     }
 

@@ -245,7 +245,6 @@ if (requestForm) {
   const showFailed = () => {
     const panel = document.createElement("div");
     panel.className = "failure-panel";
-    panel.tabIndex = -1;
     const title = document.createElement("p");
     title.className = "failure-title";
     title.textContent = "We couldn't send your request";
@@ -258,8 +257,9 @@ if (requestForm) {
     updateWhatsAppLink();
     whatsAppButton.hidden = false;
     sendButton.textContent = "Try again";
-    // Read out by screen readers, scrolled into view, and Tab goes to "Try again"
-    panel.focus();
+    // role="alert" on #form-failure reads the panel out once. Focus goes to
+    // "Try again" rather than the panel, so it isn't read a second time
+    sendButton.focus();
   };
 
   // While sending: spinner + words, button locked, note underneath

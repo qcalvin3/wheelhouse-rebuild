@@ -27,6 +27,7 @@
               <li><a href="#how-it-works">How it works</a></li>
               <li><a href="#questions">Questions</a></li>
               <li><a href="#find-us">Find us</a></li>
+              <li><a href="#request">Message Kwame</a></li>
             </ul>
           </details>
         </nav>
@@ -186,7 +187,11 @@
                 Building a bike from scratch or upgrading parts. Get in touch to
                 discuss what you have in mind.
               </p>
-              <p class="price">Ask for a quote</p>
+              <p class="price">
+                <a href="#request" data-service="Custom builds"
+                  >Ask for a quote</a
+                >
+              </p>
             </li>
           </ul>
         </div>
@@ -429,9 +434,16 @@
         class="section section-alt"
         aria-labelledby="request-title"
       >
-        <div class="container split">
-          <div>
-            <h2 id="request-title">Message Kwame in one tap</h2>
+        <div class="container request-layout">
+          <div class="request-header">
+            <h2 id="request-title">Message Kwame</h2>
+            <p class="section-intro">
+              Two quick ways to reach him: one tap on WhatsApp, or a repair
+              request that goes straight to his inbox.
+            </p>
+          </div>
+          <div class="request-quick">
+            <h3>One tap on WhatsApp</h3>
             <p>
               Tap your problem and WhatsApp opens with the message already
               written. Just press send, and add a photo if you can.
@@ -478,37 +490,234 @@
           <div>
             <form
               class="message-form"
-              action="https://wa.me/233244000001"
-              method="get"
+              id="request-form"
+              action="https://api.web3forms.com/submit"
+              method="POST"
+              aria-labelledby="request-form-title"
             >
-              <label for="message">Something else? Describe the problem</label>
-              <p class="note" id="message-hint">
-                For example: back wheel shakes when I ride. "Send on WhatsApp"
-                opens WhatsApp with your message ready to send.
-              </p>
-              <textarea
-                id="message"
-                name="text"
-                rows="4"
-                required
-                aria-describedby="message-hint"
-              ></textarea>
+              <div class="form-intro">
+                <h3 id="request-form-title">Send a repair request</h3>
+                <p class="note">
+                  Kwame replies during opening hours, Monday to Saturday, 8am to
+                  5:30pm.
+                </p>
+              </div>
+
+              <!-- Web3Forms settings (the key only says which inbox to send to) -->
+              <input
+                type="hidden"
+                name="access_key"
+                value="4982eac3-2407-439a-bd87-3a996ad57d2b"
+              />
+              <input
+                type="hidden"
+                name="subject"
+                value="New repair request from the Wheelhouse website"
+              />
+              <input
+                type="hidden"
+                name="from_name"
+                value="Wheelhouse website"
+              />
+              <!-- Spam trap: people never see it, robots fill it in -->
+              <input
+                type="checkbox"
+                name="botcheck"
+                hidden
+                tabindex="-1"
+                autocomplete="off"
+              />
+
+              <!-- Returning customer banner, shown by script.js -->
+              <div class="returning-banner" id="returning-note" hidden>
+                <p class="returning-title">
+                  Welcome back, <span id="returning-name"></span>!
+                </p>
+                <p>We've filled in your contact details for you.</p>
+                <button type="button" class="clear-details" id="clear-details">
+                  Not you? Clear my details
+                </button>
+              </div>
+
+              <!-- Who: side by side from 48rem -->
+              <div class="field-row">
+                <div class="field">
+                  <label for="name">Your name</label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    autocomplete="name"
+                    required
+                    aria-describedby="name-error"
+                  />
+                  <p class="field-error" id="name-error"></p>
+                </div>
+
+                <div class="field">
+                  <label for="phone">Phone number</label>
+                  <p class="note" id="phone-hint">For example 024 400 0001</p>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    required
+                    aria-describedby="phone-hint phone-error"
+                  />
+                  <p class="field-error" id="phone-error"></p>
+                </div>
+              </div>
+
+              <!-- What and when: side by side from 48rem -->
+              <div class="field-row">
+                <div class="field">
+                  <label for="service">Service</label>
+                  <select
+                    id="service"
+                    name="service"
+                    required
+                    aria-describedby="service-error"
+                  >
+                    <option value="">Choose a service</option>
+                    <option>Tyre and tube replacement</option>
+                    <option>Basic tune-up</option>
+                    <option>Brake overhaul</option>
+                    <option>Gear system overhaul</option>
+                    <option>Full bike rebuild</option>
+                    <option>Custom builds</option>
+                    <option>Something else</option>
+                  </select>
+                  <p class="field-error" id="service-error"></p>
+                </div>
+
+                <div class="field">
+                  <label for="dropoff">Drop-off day (optional)</label>
+                  <p class="note" id="dropoff-hint">
+                    Walk-ins are welcome too.
+                  </p>
+                  <input
+                    type="date"
+                    id="dropoff"
+                    name="dropoff"
+                    aria-describedby="dropoff-hint dropoff-error"
+                  />
+                  <p class="field-error" id="dropoff-error"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="message">What's wrong with the bike?</label>
+                <p class="note" id="message-hint">
+                  For example: back wheel shakes when I ride
+                </p>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="4"
+                  required
+                  aria-describedby="message-hint message-error"
+                ></textarea>
+                <p class="field-error" id="message-error"></p>
+              </div>
+
+              <fieldset>
+                <legend>How should Kwame reply?</legend>
+                <!-- Stacked on phones, in one line from 48rem -->
+                <div class="reply-options">
+                  <label class="reply-option">
+                    <input
+                      type="radio"
+                      name="reply"
+                      value="WhatsApp"
+                      checked
+                      required
+                    />
+                    WhatsApp
+                  </label>
+                  <label class="reply-option">
+                    <input type="radio" name="reply" value="SMS" />
+                    Text message (SMS)
+                  </label>
+                  <label class="reply-option">
+                    <input type="radio" name="reply" value="Phone call" />
+                    Phone call
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- "Didn't send" message and WhatsApp fallback, filled in by script.js -->
+              <div id="form-failure" role="alert"></div>
+
               <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
-                  Send on WhatsApp
+                  Send request
                 </button>
-                <!-- Shown by script.js, which turns the message into a text (SMS) -->
+                <a class="btn btn-secondary" id="whatsapp-fallback" hidden
+                  >Send via WhatsApp instead</a
+                >
+                <!-- Shown by script.js on phones only; sends the problem as a text (SMS) -->
                 <button
                   type="button"
-                  class="btn btn-secondary"
+                  class="btn btn-secondary sms-action"
                   id="send-sms"
                   data-number="+233244000001"
                   hidden
                 >
-                  Send as a text (SMS)
+                  Send as a text instead
                 </button>
               </div>
+              <p class="note sending-note" id="sending-note" hidden>
+                Please keep this page open while your request is being sent.
+              </p>
             </form>
+
+            <!-- Shown by script.js only after Web3Forms confirms the request -->
+            <div class="request-sent" id="request-sent" hidden>
+              <div class="request-sent-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="28"
+                  height="28"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  focusable="false"
+                >
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </div>
+              <h3 id="request-sent-title" tabindex="-1">
+                Request sent successfully!
+              </h3>
+              <p>
+                Thanks! Kwame has received your repair request and will be in
+                touch.
+              </p>
+              <dl class="request-summary">
+                <div>
+                  <dt>Service</dt>
+                  <dd id="sent-service"></dd>
+                </div>
+                <div>
+                  <dt>Reply by</dt>
+                  <dd id="sent-reply"></dd>
+                </div>
+                <div id="sent-dropoff-row" hidden>
+                  <dt>Drop-off day</dt>
+                  <dd id="sent-dropoff"></dd>
+                </div>
+              </dl>
+              <p class="note">
+                Opening hours: Monday to Saturday, 8am to 5:30pm.
+              </p>
+              <button type="button" class="btn btn-secondary" id="send-another">
+                Send another request
+              </button>
+            </div>
             <p class="note">
               No WhatsApp or no mobile data?
               <a href="sms:+233244000001">Text us on 0244&nbsp;000&nbsp;001</a>

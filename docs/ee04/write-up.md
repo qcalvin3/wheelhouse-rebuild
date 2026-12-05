@@ -102,6 +102,7 @@ With JavaScript switched off, `required` stops an empty form, and the form posts
 
 - **We used the approved design's look,** but kept a working form: its action, hidden fields, field names and IDs. The design's HTML was a picture of the form, not a working one.
 - **The section became one component:**
+
   - a shared heading, with "One tap on WhatsApp" and "Send a repair request" as subheadings;
   - 35:65 columns on laptops, the form full width on tablets, and quick buttons two per row on phones.
 
@@ -159,26 +160,26 @@ With JavaScript switched off, `required` stops an empty form, and the form posts
 
 We ran the full checklist on Windows in Chrome and in Firefox. For most rows, a stand-in server answered success, failure, slow, offline or never, so the 250-a-month limit wasn't used up. Real sends were tested by hand.
 
-| #   | Test                                               | Result                                                                                                                                                                           |
-| --- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Empty send                                         | Errors under every required field, focus on Name, nothing sent                                                                                                                   |
-| 2   | Spaces only                                        | Same as 1                                                                                                                                                                        |
-| 3   | Bad phone (`12345`)                                | Phone error; it clears while typing a valid number                                                                                                                               |
-| 4   | Bad day                                            | Past days greyed out; Sunday gives the closed message; a half-typed date gives "Finish the date, or clear it"                                                                    |
-| 5   | Real send                                          | "Sending…", then the confirmation with the reference; the email arrived with every field                                                                                         |
-| 6   | Double tap on Slow 3G                              | One request only                                                                                                                                                                 |
-| 7   | No internet (DevTools Offline)                     | Failure panel, details kept, WhatsApp link with all details                                                                                                                      |
-| 8   | Wrong key (changed in DevTools, never in the file) | Failure panel, no false "Sent"; the WhatsApp message carries the attempt's reference and stays in step with edits                                                                |
-| 9   | Very slow, and no answer at all                    | "Sending…" shows while waiting; with no answer, it gives up after 15 seconds                                                                                                     |
-| 10  | Keyboard only                                      | Everything reachable, focus visible, focus jumps to the first error and to each message; the reply options are one Tab stop with arrow keys                                      |
-| 11  | Screen reader (Narrator on Windows, VoiceOver)     | Labels, errors, the failure message (read once) and "Request sent successfully!" read out                                                                                        |
-| 12  | JavaScript off                                     | Browser `required` checks, then the form posted to Web3Forms and the email arrived                                                                                               |
-| 13  | Phone vs laptop                                    | SMS button only with touch; its text has its own reference; spaces only is refused                                                                                               |
-| 14  | Ways in                                            | Contact and Ask for a quote reach the form; the quote link picks Custom builds; all five menu links on one line at 768, 900, 1024 and 1440px                                     |
-| 15  | Returning customers                                | Filled in after a confirmed send; Clear forgets for good; a failed send saves nothing; storage holds only name and phone                                                         |
-| 16  | Reference number                                   | The same code in the confirmation, the email's subject and first field, and the WhatsApp fallback. [Fill in after one real send: searching Outlook for the code finds the email] |
-| 17  | Older browsers                                     | With `AbortSignal.timeout` removed, as on an older iPhone, the request still goes through                                                                                        |
-| 18  | Quality checks                                     | `format:check`, `lint` and `build` pass locally, and the `quality` check runs on every pull request                                                                              |
+| #   | Test                                               | Result                                                                                                                                       |
+| --- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Empty send                                         | Errors under every required field, focus on Name, nothing sent                                                                               |
+| 2   | Spaces only                                        | Same as 1                                                                                                                                    |
+| 3   | Bad phone (`12345`)                                | Phone error; it clears while typing a valid number                                                                                           |
+| 4   | Bad day                                            | Past days greyed out; Sunday gives the closed message; a half-typed date gives "Finish the date, or clear it"                                |
+| 5   | Real send                                          | "Sending…", then the confirmation with the reference; the email arrived with every field                                                     |
+| 6   | Double tap on Slow 3G                              | One request only                                                                                                                             |
+| 7   | No internet (DevTools Offline)                     | Failure panel, details kept, WhatsApp link with all details                                                                                  |
+| 8   | Wrong key (changed in DevTools, never in the file) | Failure panel, no false "Sent"; the WhatsApp message carries the attempt's reference and stays in step with edits                            |
+| 9   | Very slow, and no answer at all                    | "Sending…" shows while waiting; with no answer, it gives up after 15 seconds                                                                 |
+| 10  | Keyboard only                                      | Everything reachable, focus visible, focus jumps to the first error and to each message; the reply options are one Tab stop with arrow keys  |
+| 11  | Screen reader (Narrator on Windows, VoiceOver)     | Labels, errors, the failure message (read once) and "Request sent successfully!" read out                                                    |
+| 12  | JavaScript off                                     | Browser `required` checks, then the form posted to Web3Forms and the email arrived                                                           |
+| 13  | Phone vs laptop                                    | SMS button only with touch; its text has its own reference; spaces only is refused                                                           |
+| 14  | Ways in                                            | Contact and Ask for a quote reach the form; the quote link picks Custom builds; all five menu links on one line at 768, 900, 1024 and 1440px |
+| 15  | Returning customers                                | Filled in after a confirmed send; Clear forgets for good; a failed send saves nothing; storage holds only name and phone                     |
+| 16  | Reference number                                   | The same code in the confirmation, the email's subject and first field, and the WhatsApp fallback.                                           |
+| 17  | Older browsers                                     | With `AbortSignal.timeout` removed, as on an older iPhone, the request still goes through                                                    |
+| 18  | Quality checks                                     | `format:check`, `lint` and `build` pass locally, and the `quality` check runs on every pull request                                          |
 
 The "after" screenshots (`docs/ee04/evidence/after-01` to `after-07`) pair with the "before" ones. They were taken with a scripted browser using the example number 024 400 0001, and the sent and failed shots use simulated Web3Forms replies.
 
@@ -194,3 +195,5 @@ ESLint also caught a real mistake before it was committed: `no-useless-assignmen
 - **The dropdown arrow** is the one place we replaced part of a native control. The dropdown itself stays native, and the browser's arrow comes back in high-contrast mode.
 - **Tooling:** `npm ci` reports one critical vulnerability in the development tools. It doesn't affect what customers download, and fixing it would change the lockfile, so it belongs in its own pull request.
 - **Next step: an SMS confirmation.** A text to the customer with their reference would reach them even if they close the page. It isn't safe to build on this site as it stands: SMS gateways charge per message and use a secret API key, and anything in the page's JavaScript is public. It needs a small server-side function to hold the key, a limit on texts per number (or anyone could flood a stranger's phone), and an approved sender name.
+- **How we worked:** we agreed a plan before coding, each built the form independently in our own branch with a different improvement, ran the same testing checklist on both branches, and reviewed each other's pull request, marking every comment blocking or optional.
+- **What we'd do differently:** decide early how the two forms become one, check browser support before using newer features like `AbortSignal.timeout()`, and test on real phones, not only DevTools.

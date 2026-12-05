@@ -394,6 +394,8 @@ if (requestForm) {
         return;
       }
       clearError(fields.message);
+      // A text is a request too, so it gets its own reference
+      reference = makeReference();
       // Standard SMS link format (RFC 5724): sms:number?body=message
       window.location.href = `sms:${smsButton.dataset.number}?body=${encodeURIComponent(buildSummary())}`;
     });

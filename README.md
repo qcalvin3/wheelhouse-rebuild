@@ -19,7 +19,7 @@ npm install    # installs the tools and switches on the pre-commit hook
 npm run dev    # starts a local server; open the address it prints
 ```
 
-> **Don't open `index.html` by double-clicking it.** The script is loaded as a module, and browsers block modules from `file://`, so the menu and the SMS button won't work. Use `npm run dev`, or `npm run preview` after a build.
+> **Don't open `index.html` by double-clicking it.** The script is loaded as a module, and browsers block modules from `file://`, so the menu, the form's checks and the SMS button won't work. Use `npm run dev`, or `npm run preview` after a build.
 
 | Command                | What it does                                                         |
 | ---------------------- | -------------------------------------------------------------------- |
@@ -33,22 +33,24 @@ Every commit runs ESLint and Prettier on the files you staged. Every pull reques
 
 ## Lab write-ups
 
-| Lab      | What it covers                                                            | Documents                                                                                             |
-| -------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **EE01** | Diagnosing the original site and rebuilding it                            | [Write-up](docs/ee01/write-up.md) · [Diagnosis](docs/ee01/diagnosis.md) · [Audit](docs/ee01/audit.md) |
-| **EE02** | Accessibility: auditing my pair's site, then fixing mine from their audit | [Write-up](docs/ee02/write-up.md) · [My audit of Emmanuel's site](docs/ee02/audit-of-emma-ephrim.md)  |
-| **EE03** | Working together: shared repo, tooling, CI and branch protection          | [Setup explanation](docs/ee03/setup.md)                                                               |
+| Lab      | What it covers                                                            | Documents                                                                                                |
+| -------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **EE01** | Diagnosing the original site and rebuilding it                            | [Write-up](docs/ee01/write-up.md) · [Diagnosis](docs/ee01/diagnosis.md) · [Audit](docs/ee01/audit.md)    |
+| **EE02** | Accessibility: auditing my pair's site, then fixing mine from their audit | [Write-up](docs/ee02/write-up.md) · [My audit of Emmanuel&#39;s site](docs/ee02/audit-of-emma-ephrim.md) |
+| **EE03** | Working together: shared repo, tooling, CI and branch protection          | [Setup explanation](docs/ee03/setup.md)                                                                  |
+| **EE04** | Applied JavaScript: a request form that actually reaches Kwame            | [Write-up](docs/ee04/write-up.md) · [Before and after screenshots](docs/ee04/evidence/)                  |
 
 ## What's in the repo
 
 ```
 index.html          the page
 css/styles.css      all styles; colours, spacing and sizes are variables at the top
-js/script.js        menu behaviour and the SMS button (the page works without it)
+js/script.js        menu, request form, SMS button, saved details and reference number (the form still sends without it)
 images/             compressed WebP photos
 docs/ee01/          EE01 write-up, diagnosis, audit and screenshots
 docs/ee02/          EE02 write-up, audit of Emmanuel's site and screenshots
 docs/ee03/          EE03 setup explanation: tooling, conventions and workflow improvements
+docs/ee04/          EE04 write-up, and before and after screenshots
 package.json        scripts, tool versions and lint-staged (what the pre-commit hook checks)
 vite.config.js      Vite settings (base: './' keeps built links relative)
 eslint.config.js    ESLint rules

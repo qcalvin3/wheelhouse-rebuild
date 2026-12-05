@@ -46,7 +46,7 @@ A hidden `botcheck` checkbox is a **spam trap**: people never see it, robots tic
 - **The phone pattern** `/^(0|\+?233)\d{9}$/`, after removing spaces and dashes: customers can type "024 400 0001" or "+233 24 400 0001". The phone number is how Kwame replies, so a typo here would lose the customer.
 - **The drop-off day:**
   - `min` is set to today, so past days are greyed out in the picker.
-  - The check still refuses past days, because `novalidate` turns off the browser's own `min` check and Chrome lets you type a past date.
+  - The check still refuses past days, because `novalidate` turns off the browser's own `min` check and Firefox lets you type a past date.
   - Sundays are refused, because the shop is closed.
   - `validity.badInput` catches a half-typed date, which the box reports as `""`. Without it, a customer who typed only "15" would think they'd given a day, and Kwame wouldn't get one.
   - Dates use UTC (`toISOString()`, `getUTCDay()`). Ghana is on UTC all year, so the rules give the right day even on a phone set to another time zone. `getDay()` could let a Sunday through for a customer abroad.
@@ -113,7 +113,7 @@ A hidden `botcheck` checkbox is a **spam trap**: people never see it, robots tic
 
 ## 5. How I tested it
 
-I ran our 16-point checklist on this branch in Chrome. For most rows I used a stand-in server in place of Web3Forms that answered success, failure, slow, offline or never, so the 250-a-month limit wasn't used up. Real sends were checked separately in the shared inbox.
+I ran our 16-point checklist on this branch in Firefox. For most rows I used a stand-in server in place of Web3Forms that answered success, failure, slow, offline or never, so the 250-a-month limit wasn't used up. Real sends were checked separately in the shared inbox.
 
 | #   | Test                 | Result                                                                                                                                                                    |
 | --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ I also removed `AbortSignal.timeout` from the browser before the page loaded, to
 - **All checks run in the browser.** Someone could post straight to Web3Forms and skip them. That's fine for a contact form, but it isn't real security.
 - **Without JavaScript, past dates and Sundays get through,** because the earliest allowed date can't be fixed in the HTML (it would be stale the next day).
 - **A timeout doesn't prove the request failed.** If Web3Forms received it but answered after 15 seconds, the customer sees "didn't send", may try again, and Kwame gets two emails with different references. Rare, but possible on bad connections.
-- **A disabled button loses keyboard focus while sending.** Chrome keeps the place for the next Tab, and the status and alert messages tell screen-reader users what happened. Still, keeping focus would be better.
+- **A disabled button loses keyboard focus while sending.** Firefox keeps the place for the next Tab, and the status and alert messages tell screen-reader users what happened. Still, keeping focus would be better.
 - **My branch started from `main`, not `develop`.** The files were identical, but it added two merge commits that weren't mine. Before opening this PR, I moved my commits onto `1f40366`, the `develop` commit Calvin's branch also started from. Next time I'll check `git log` before the first push.
 - **We didn't keep the brief's review order.** Calvin's PR was merged into `develop` before mine was opened, so his was merged before both reviews existed. It was reviewed and approved, but the brief asks for both reviews before either merge. Next time, neither of us merges until both reviews are posted.
 - **Two of us built the same form, and only one form can be on the site.** Calvin's is now in `develop`, so when I bring `develop` into my branch, the form there will be his, and I'll carry my reference number onto it. The review of my PR is the record of my own implementation.

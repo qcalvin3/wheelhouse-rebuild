@@ -218,6 +218,7 @@ if (requestForm) {
       `Phone: ${data.get("phone").trim()}`,
       `Service: ${data.get("service")}`,
       `Problem: ${data.get("message").trim()}`,
+      `Reference: ${reference}`,
     ];
     if (data.get("dropoff")) {
       lines.push(`Drop-off day: ${data.get("dropoff")}`);

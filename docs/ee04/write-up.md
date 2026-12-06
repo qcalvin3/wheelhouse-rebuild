@@ -74,7 +74,7 @@ Six fields: name, phone, service, what's wrong, drop-off day (optional) and how 
 - **Trimming:** every value is trimmed, so a box of spaces counts as empty (finding 2, [after-01](evidence/after-01-spaces.png)). Phones must be 0 plus 9 digits, or 233 / +233 plus 9 digits, ignoring spaces and dashes.
 - **Drop-off day:** no past days (`min`), no Sundays, and a half-typed date is caught with `validity.badInput`, because the box reports it as empty.
 - **Errors:** "!" plus words under the field (never colour alone), `aria-invalid="true"` and `aria-describedby` so screen readers say what's wrong, and focus moves to the first wrong field.
-- **Bubbling:** an `input` event bubbles from the box being typed in up to the form, so one listener on the form, reading `event.target`, clears errors for all six fields.
+- **Bubbling:** an `input` event bubbles from the box being typed in up to the form, so one listener on the form, reading `event.target`, clears the error on whichever field was just fixed, instead of a listener on each field.
 
 ### 2.3 Sending through Web3Forms
 

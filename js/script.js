@@ -414,7 +414,9 @@ if (requestForm) {
       fields.service.value = link.dataset.service;
       clearError(fields.service);
       history.pushState(null, "", link.hash);
-      document.querySelector(link.hash).scrollIntoView();
+      // Centre the message box itself: on a phone the section top leaves it
+      // below the screen
+      fields.message.scrollIntoView({ block: "center" });
       fields.message.focus({ preventScroll: true });
     });
   }

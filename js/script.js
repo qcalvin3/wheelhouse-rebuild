@@ -414,7 +414,9 @@ if (requestForm) {
       fields.service.value = link.dataset.service;
       clearError(fields.service);
       history.pushState(null, "", link.hash);
-      document.querySelector(link.hash).scrollIntoView();
+      // Centre the message box itself: on a phone the section top leaves it
+      // below the screen
+      fields.message.scrollIntoView({ block: "center" });
       fields.message.focus({ preventScroll: true });
     });
   }
@@ -484,6 +486,17 @@ if (requestForm) {
     fields.phone.value = "";
     returningNote.hidden = true;
     fields.name.focus();
+  });
+
+  // A changed name means it may be someone else: stop welcoming the saved
+  // customer, and clear their number if it is still the one we filled in
+  fields.name.addEventListener("input", () => {
+    if (returningNote.hidden) return;
+    returningNote.hidden = true;
+    const saved = loadCustomer();
+    if (saved && fields.phone.value === saved.phone) {
+      fields.phone.value = "";
+    }
   });
 
   fillFromSaved();

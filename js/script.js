@@ -488,9 +488,15 @@ if (requestForm) {
     fields.name.focus();
   });
 
-  // A changed name means it may be someone else, so stop welcoming the saved one
+  // A changed name means it may be someone else: stop welcoming the saved
+  // customer, and clear their number if it is still the one we filled in
   fields.name.addEventListener("input", () => {
+    if (returningNote.hidden) return;
     returningNote.hidden = true;
+    const saved = loadCustomer();
+    if (saved && fields.phone.value === saved.phone) {
+      fields.phone.value = "";
+    }
   });
 
   fillFromSaved();

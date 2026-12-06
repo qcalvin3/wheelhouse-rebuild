@@ -486,6 +486,11 @@ if (requestForm) {
     fields.name.focus();
   });
 
+  // A changed name means it may be someone else, so stop welcoming the saved one
+  fields.name.addEventListener("input", () => {
+    returningNote.hidden = true;
+  });
+
   fillFromSaved();
   requestForm.addEventListener("submit", (event) => {
     // Stop the browser's own send; we decide when it's ready

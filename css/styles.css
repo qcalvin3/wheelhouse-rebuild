@@ -1197,6 +1197,11 @@ address p,
     display: none;
   }
 
+  .site-nav ul a {
+    padding-inline: var(--space-2);
+    white-space: nowrap; /* one line each, so the header keeps its height */
+  }
+
   .site-nav ul {
     position: static;
     display: flex;

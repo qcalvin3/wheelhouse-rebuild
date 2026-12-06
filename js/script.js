@@ -174,6 +174,22 @@ if (requestForm) {
   const sendAnotherButton = document.querySelector("#send-another");
   const WHATSAPP_NUMBER = "233244000001";
 
+  // A reference the customer can quote at the workshop: WH-051226-1432 is
+  // 5 Dec 2026 at 14:32. UTC is Ghana time all year, so no clock-change problem
+  const makeReference = (now = new Date()) => {
+    const two = (number) => String(number).padStart(2, "0");
+    const day = two(now.getUTCDate());
+    const month = two(now.getUTCMonth() + 1); // months count from 0
+    const year = two(now.getUTCFullYear() % 100);
+    const hours = two(now.getUTCHours());
+    const minutes = two(now.getUTCMinutes());
+    return `WH-${day}${month}${year}-${hours}${minutes}`;
+  };
+
+  // The reference for the current attempt, so the email, "Sent" and the
+  // WhatsApp fallback all carry the same one
+  let reference = "";
+
   // The WhatsApp message is rebuilt from the form each time, so edits made
   // after a failed send are in it too
   const updateWhatsAppLink = () => {
@@ -202,6 +218,7 @@ if (requestForm) {
       `Phone: ${data.get("phone").trim()}`,
       `Service: ${data.get("service")}`,
       `Problem: ${data.get("message").trim()}`,
+      `Reference: ${reference}`,
     ];
     if (data.get("dropoff")) {
       lines.push(`Drop-off day: ${data.get("dropoff")}`);
@@ -277,6 +294,7 @@ if (requestForm) {
 
   // Swap the form for the confirmation view, filled with what was really sent
   const showSent = (data) => {
+    sentView.querySelector("#sent-reference").textContent = data.reference;
     sentView.querySelector("#sent-service").textContent = data.service;
     sentView.querySelector("#sent-reply").textContent =
       REPLY_LABELS[data.reply] ?? data.reply;
@@ -309,11 +327,18 @@ if (requestForm) {
     }
     hideFailure();
     setSending(true);
-    const data = Object.fromEntries(new FormData(requestForm));
+    // One reference per attempt, made after the checks have passed.
+    // First in the data, so it's the first line of Kwame's email
+    reference = makeReference();
+    const data = {
+      reference,
+      ...Object.fromEntries(new FormData(requestForm)),
+    };
+
     for (const key of ["name", "phone", "message"]) {
       data[key] = data[key].trim();
     }
-    data.subject = `New repair request from ${data.name}`;
+    data.subject = `New repair request ${reference} from ${data.name}`;
 
     // AbortSignal.timeout() isn't in older Safari (before iOS 16), so the
     // 15-second limit is built from AbortController, which works back to iOS 12
@@ -369,6 +394,8 @@ if (requestForm) {
         return;
       }
       clearError(fields.message);
+      // A text is a request too, so it gets its own reference
+      reference = makeReference();
       // Standard SMS link format (RFC 5724): sms:number?body=message
       window.location.href = `sms:${smsButton.dataset.number}?body=${encodeURIComponent(buildSummary())}`;
     });

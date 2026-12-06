@@ -4,196 +4,182 @@ Calvin Quashie and Emmanuel Ephrim
 
 > "I want someone to be able to come to the page, find what they need, and actually make contact. If they fill something in and it just disappears, I have lost a customer." (Kwame)
 
-## 1. The problem
+## 1. What we found
 
-The Wheelhouse site showed everything but sent nothing. The message form, the quick links and the SMS button only opened WhatsApp or the texting app. If a customer closed WhatsApp, had no data, or used a laptop, Kwame never heard from them, and the page never said whether anything had happened.
+The Wheelhouse site showed everything but sent nothing. Before changing anything, we walked through the live site, took "before" screenshots, and checked each control that misbehaved with four questions, in this order:
 
-## 2. What we found before changing anything
+| Question                                | What it means                                                             | Where we looked             |
+| --------------------------------------- | ------------------------------------------------------------------------- | --------------------------- |
+| Is anything attached?                   | Is any code listening for the click at all?                               | The Event Listeners tab     |
+| Is it attached and throwing?            | Does the code run and crash with an error?                                | The Console                 |
+| Does it run, then get undone?           | Does the browser's own default action, like submitting a form, take over? | The address bar and Console |
+| Does it run but change nothing visible? | Does the code finish, but the page stays the same?                        | A breakpoint and Scope      |
 
-Before writing code, we walked through the live site and took "before" screenshots (`docs/ee04/evidence/before-01` to `before-06`). That gave eight findings:
+### Controls that did nothing, or the wrong thing
 
-| #   | Problem                                    | What the customer experienced                                           |
-| --- | ------------------------------------------ | ----------------------------------------------------------------------- |
-| 1   | Nothing was ever sent from the page        | If they closed WhatsApp or had no data, Kwame never heard               |
-| 2   | A message of only spaces passed `required` | WhatsApp opened with an empty message (before-01)                       |
-| 3   | The SMS button showed on laptops           | Chrome asked "Open Pick an app?", then nothing (before-02)              |
-| 4   | No feedback anywhere                       | Coming back from WhatsApp, the page looked exactly the same (before-05) |
-| 5   | "Ask for a quote" was plain text           | Styled like a link under "Get in touch", but not clickable (before-03)  |
-| 6   | Nothing led to the message section         | The phone menu had no link to it (before-04)                            |
-| 7   | One text box only                          | Kwame got no name, phone, service or day (before-06)                    |
-| 8   | Nothing said when Kwame replies            | Someone sending at night could think it had failed                      |
+**Finding 1: nothing was ever sent from the page**
+
+- **Symptom:** "I filled in the form, but Kwame says he never got my message."
+- **Evidence:** the form was `action="https://wa.me/233244000001" method="get"`, the Event Listeners tab showed nothing on it, and the quick links were plain `wa.me` links.
+- **Cause:** _Does it run, then get undone?_ Yes. The browser's default took over: it submitted the form and left for WhatsApp, so the page itself never sent anything.
+- **Not the cause:** a broken send. There was no sending code to break: no listener and no `fetch`.
+
+**Finding 2: a message of only spaces got through** ([before-01](evidence/before-01-spaces.png))
+
+- **Symptom:** "WhatsApp opened with an empty message."
+- **Evidence:** with five spaces in the box, `checkValidity()` in the Console returned `true`.
+- **Cause:** none of the four, because the form did act. The browser's `required` check counts spaces as filled in.
+- **Not the cause:** our own code. The form had no listener at all, so the browser's check was the only one.
+
+**Finding 3: the SMS button did nothing on a laptop** ([before-02](evidence/before-02-sms-laptop.png))
+
+- **Symptom:** "I clicked 'Send as a text' on my laptop. It asked me to pick an app, then nothing happened."
+- **Evidence:** a breakpoint on `script.js` line 69 paused on the click, with `message` set to `"Back%20brake%20squeaks"`. The Console stayed empty.
+- **Cause:** _Does it run but change nothing visible?_ Yes. The handler ran to the end and handed an `sms:` link to a laptop with no texting app.
+- **Not the cause:** a missing listener. The Event Listeners tab showed a `click` listener on the button.
+
+**Finding 4: no feedback anywhere** ([before-05](evidence/before-05-no-feedback.png))
+
+- **Symptom:** "I sent my message and came back, and the page didn't say whether it worked."
+- **Evidence:** the Console found no `role="status"`, `role="alert"` or `aria-live` area anywhere on the page.
+- **Cause:** _Does it run, then get undone?_ Yes. The default submit left the page, and nothing recorded what happened.
+- **Not the cause:** a message failing to show. There was no message area at all.
+
+**Finding 5: "Ask for a quote" did nothing** ([before-03](evidence/before-03-quote.png))
+
+- **Symptom:** "I clicked 'Ask for a quote' and nothing happened."
+- **Evidence:** the element was `<p class="price">Ask for a quote</p>`, and the Event Listeners tab was empty.
+- **Cause:** _Is anything attached?_ No. It was plain text, not a link, and no code listened for the click.
+- **Not the cause:** a script error. The Console stayed empty on the click.
+
+### Things that were missing
+
+| #   | Gap                                | What the customer experienced                                                                                        | Evidence                                 |
+| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 6   | Nothing led to the message section | The phone menu had no link to it                                                                                     | [before-04](evidence/before-04-menu.png) |
+| 7   | One text box only                  | Kwame got no name, phone, service or day                                                                             | [before-06](evidence/before-06-form.png) |
+| 8   | Nothing said when Kwame replies    | A message sent after 5:30pm or on a Sunday got no answer until the next working day, and nothing said to expect that | [before-06](evidence/before-06-form.png) |
 
 We also clicked every other link and button once. Nothing else was broken.
 
-## 3. What we built, and why
+## 2. What we built, and why
 
-### 3.1 The request form
+### 2.1 The form
 
-The form has six fields: name, phone, service, what's wrong, drop-off day (optional) and how Kwame should reply.
+Six fields: name, phone, service, what's wrong, drop-off day (optional) and how Kwame should reply ([after-06](evidence/after-06-form.png)). Every field has a visible `<label>`; `autocomplete="name"` and `"tel"` let a phone fill in the customer's details; the service options match the card names, so Kwame's email says "Brake overhaul", not a code; the reply options are radio buttons in a `<fieldset>` with a `<legend>`, so they're read as one question. **For the customer:** Kwame has everything he needs from the first message.
 
-- **Every field has a visible `<label>`,** so tapping the label focuses the box and screen readers read it out.
-- **`autocomplete="name"` and `autocomplete="tel"`** let a phone fill in the customer's own details.
-- **The service options use the same names as the service cards,** and each option sends its visible text, so Kwame's email says "Brake overhaul", not a code.
-- **The reply options are native radio buttons** in a `<fieldset>` with a `<legend>`, so they're read as one question.
+### 2.2 Checking before sending
 
-**Customer experience:** Kwame gets everything he needs in the first message, instead of messaging back just to find out who it is and what they need.
+- **`novalidate` and `preventDefault()`:** the script swaps the browser's pop-ups for our own messages and stops the browser sending on its own. Without JavaScript, `required` still stops an empty form.
+- **Trimming:** every value is trimmed, so a box of spaces counts as empty (finding 2, [after-01](evidence/after-01-spaces.png)). Phones must be 0 plus 9 digits, or 233 / +233 plus 9 digits, ignoring spaces and dashes.
+- **Drop-off day:** no past days (`min`), no Sundays, and a half-typed date is caught with `validity.badInput`, because the box reports it as empty.
+- **Errors:** "!" plus words under the field (never colour alone), `aria-invalid="true"` and `aria-describedby` so screen readers say what's wrong, and focus moves to the first wrong field.
+- **Bubbling:** an `input` event bubbles from the box being typed in up to the form, so one listener on the form, reading `event.target`, clears the error on whichever field was just fixed, instead of a listener on each field.
 
-### 3.2 Checking before sending
+### 2.3 Sending through Web3Forms
 
-- **`novalidate`:** when the script starts, it sets `novalidate`, so our own messages replace the browser's pop-ups. If JavaScript doesn't run, `required` still stops an empty form.
-- **`preventDefault()` and trimming:** on submit, `preventDefault()` stops the browser sending on its own, then every value is **trimmed**, so a box of spaces counts as empty. That fixes finding 2.
-- **Ghana phone formats:** phone numbers are checked against 0 plus 9 digits, or 233 / +233 plus 9 digits, after removing spaces and dashes, so `024 400 0001` passes.
-- **The drop-off day:**
-  - It can't be in the past (the date picker greys out past days through `min`).
-  - It can't be a Sunday, when the shop is closed.
-  - A half-typed date (only the day, say) is caught with `validity.badInput`, because the box reports it as empty. Without this, a customer would think they'd given a day, and Kwame wouldn't get one.
-- **Showing errors:**
-  - Each error appears under its field as "!" plus words, so it never relies on colour alone.
-  - The field gets `aria-invalid="true"` and is linked to its error with `aria-describedby`, so screen readers say what's wrong.
-  - Focus moves to the first wrong field, and each error clears as soon as the field is fixed.
+GitHub Pages only serves files, so the site can't send email itself. Web3Forms receives the form, emails the shop's inbox, and replies saying whether that worked. The form's `action` points at it, and hidden fields hold the access key, the subject and a spam trap (`botcheck`).
 
-**Customer experience:** they see exactly what to fix, in plain words, next to the field.
-
-### 3.3 Sending through Web3Forms
-
-GitHub Pages only serves files, so the site can't send email by itself. Web3Forms receives the form, emails it to the shop's inbox, and replies saying whether that worked. The form's `action` points to Web3Forms with `method="POST"`, and the hidden fields hold the access key, the subject and a spam trap (`botcheck`).
-
-With JavaScript, the form sends with `fetch`, using `async` / `await` to wait for the answer:
-
-- **"Sent" only when Web3Forms confirms it:** `response.ok && result.success === true`. Anything else counts as failed.
-- **`try` / `catch`:** no internet makes `fetch` throw, and the `catch` turns that into the failure message instead of a broken page.
-- **`AbortController` with a 15-second `setTimeout`:** if there's no answer in 15 seconds, the form gives up and treats it as failed. The shorter `AbortSignal.timeout(15000)` doesn't exist before iOS 16, so on older iPhones every send would fail. `AbortController` works back to iOS 12, and the timer is cleared in `finally`.
+- **`fetch` with `async` / `await`:** JavaScript runs on one thread, and `await` hands it back to the browser while the request travels, so the page never freezes.
+- **"Sent" only when Web3Forms confirms it:** `response.ok && result.success === true`. `fetch` only fails when there's no connection; a server error still counts as an answer, so without this check a broken reply would show "Sent".
+- **`try` / `catch`:** no internet makes `fetch` throw, and the `catch` turns that into the failure message.
+- **15-second limit:** `AbortController` with a `setTimeout`, cleared in `finally`. We first used `AbortSignal.timeout()`, which doesn't exist before iOS 16 (section 4.2).
 - **No double sends:** the button is disabled while sending, and an `isSending` flag ignores a second tap.
-- **The email subject** includes the request's reference number and the customer's name ("New repair request WH-051226-1656 from Ama"), so Kwame can scan and search his inbox.
 
-**Customer experience:** they're never told "Sent" when nothing went.
+### 2.4 Telling the customer what happened
 
-### 3.4 Telling the customer what happened
+- **Sending:** a spinner and "Sending your request…".
+- **Failed** ([after-05b](evidence/after-05b-failed.png)): "We couldn't send your request. Your details haven't been lost." Everything typed stays. **Try again** and **Send via WhatsApp instead** sit below; the WhatsApp link carries every detail through `encodeURIComponent` and is rebuilt as the form changes. The panel is in a `role="alert"` area, so it's read out once, and focus moves to Try again.
+- **Sent** ([after-05](evidence/after-05-sent.png)): a confirmation with the reference number, service, reply method, drop-off day and opening hours. Focus moves to its heading. The form is cleared only after a confirmed send. The opening hours here and in the form fix finding 8.
+- **Customer text never becomes code:** everything the customer typed goes in with `textContent`. The only `innerHTML` draws the fixed alert icon.
+- Animations are CSS only, and switched off for `prefers-reduced-motion`.
 
-- **Sending:** the button shows a small spinner and "Sending your request…", with a note to keep the page open.
-- **Failed:** a white panel with a red border, an alert icon and "We couldn't send your request. Your details haven't been lost." Everything typed stays in the form.
-  - Below it are **Try again** and **Send via WhatsApp instead**. The WhatsApp button opens WhatsApp with all the details already written, including the reference number. It's built with `encodeURIComponent`, so spaces, `&` and new lines survive in the link, and it's rebuilt whenever the form changes, so corrections made after the failure are included.
-  - The panel is created fresh each time, so its short shake plays once per failure.
-  - It sits in a `role="alert"` area, so it's read out once, and focus moves to **Try again**.
-- **Sent:** the form is replaced by a confirmation: a green tick, "Request sent successfully!", and a summary starting with the **reference number**, then the service, the reply method and the drop-off day. The opening hours and **Send another request** follow.
-  - Focus moves to the heading so it's read out, and on phones the confirmation is scrolled into view.
-  - The form is cleared only after a confirmed send.
-  - This also fixes finding 8, because the opening hours are shown both in the form and in the confirmation.
+### 2.5 Fixing the dead ends
 
-Animations are CSS only (150 to 300ms, a shake of at most 3px), and they're all switched off for people who set `prefers-reduced-motion`.
+- **Menu:** a Contact link leads to the form (finding 6, [after-04](evidence/after-04-menu.png)). From 768px up, the five links get `white-space: nowrap` and less padding so they fit on one line; zoomed in, the page switches to the phone menu, so nothing gets cut off.
+- **Ask for a quote** ([after-03](evidence/after-03-quote.png)): now a link that picks Custom builds and focuses "What's wrong". It does the jump itself with `scrollIntoView()`, because the browser's own jump took focus away, and adds the history entry with `history.pushState`, so Back still works.
+- **SMS button** ([after-02](evidence/after-02-sms-laptop.png)): shown only where `matchMedia("(pointer: coarse)")` matches (a touch screen), with the same trimmed check as the form.
 
-### 3.5 Fixing the dead ends
+### 2.6 Without JavaScript, and what we left alone
 
-- **Menu:** a **Contact** link now leads to the section, on phones and laptops (finding 6). At 768px, five links didn't fit on one line, so from tablet width up each link gets `white-space: nowrap` and 8px side padding instead of 16px. The shorter label was also needed. All five links now stay on one line from 768px up, and the phone pop-up menu is unchanged.
-- **Ask for a quote:** now a link to the form (finding 5).
-  - With JavaScript, it also picks Custom builds and puts the cursor in "What's wrong".
-  - It does the jump itself with `preventDefault()`, then `scrollIntoView()` and `focus({ preventScroll: true })`, because the browser's own jump to `#request` would take focus away. Back still returns to where the customer was.
-  - The link carries `data-service`, so other cards could reuse it.
-- **SMS button:** shown only where `matchMedia("(pointer: coarse)")` matches, meaning a finger on a touch screen, where a texting app exists (finding 3).
-  - It uses the same trimmed check as the form.
-  - It sends the full summary, with its own reference number.
-  - The plain "Text us" link under the form still works everywhere.
+With JavaScript off, `required` still checks the form and it posts straight to Web3Forms, which shows its own confirmation page. Everything else is added on top (**progressive enhancement**), so a request reaching Kwame never depends on the script.
 
-### 3.6 It still works without JavaScript
+We left the five one-tap WhatsApp links as they were, because they already worked. We didn't build saving a half-typed form or an SMS confirmation (see the reflection).
 
-With JavaScript switched off, `required` stops an empty form, and the form posts straight to Web3Forms, which shows its own confirmation page. The spinner, panels, SMS button, returning-customer banner and reference number are extras that JavaScript adds on top. This is **progressive enhancement**: the basic job, a request reaching Kwame, never depends on the script.
+## 3. The two improvements
 
-### 3.7 Layout and design decisions
+### 3.1 Calvin: remember returning customers
 
-- **We used the approved design's look,** but kept a working form: its action, hidden fields, field names and IDs. The design's HTML was a picture of the form, not a working one.
-- **The section became one component:**
+**The gap:** the brief says Kwame takes bikes from customers "who arrange it ahead of time", and bikes need regular tune-ups. Typing their name and phone every time is a small barrier for the customers he most wants to keep.
 
-  - a shared heading, with "One tap on WhatsApp" and "Send a repair request" as subheadings;
-  - 35:65 columns on laptops, the form full width on tablets, and quick buttons two per row on phones.
+**What it does:** after a **confirmed** send, the name and phone are saved in `localStorage` on the customer's own device. Next time, if both boxes are empty, they're filled in, with "Welcome back, Ama! … Not you? Clear my details" ([after-07](evidence/after-07-returning.png)).
 
-  It uses its own layout class, so the shared `.split` used by other sections is untouched.
+**Safe and private:** only the name and phone are saved; a failed send saves nothing; it never overwrites what someone typed; the name goes in with `textContent`; every storage call is in `try` / `catch`, so blocked storage just means nothing is remembered; "Clear my details" deletes it for good. On a shared phone the next person could see the previous details, which is why that link sits at the top of the form.
 
-- **Paired fields line up through CSS subgrid** (the label, hint, box and error rows are shared). A field with no hint has its label moved down with `:has()`, so there are no empty gaps.
-- **Chrome ignores padding for the dropdown's own arrow,** so only the arrow is redrawn. The dropdown stays native, and in Windows high-contrast mode the browser's own arrow comes back (`forced-colors`).
+**Why it stays:** it costs nothing, doesn't change the form for new customers, and makes the second request faster than the first.
 
-## 4. Calvin's improvement: remember returning customers
+### 3.2 Emmanuel: a reference number on every request
 
-**The gap:** bikes need regular tune-ups, so the same people come back. Typing their name and phone again every time is a small barrier to repeat business.
+**The gap:** Kwame's complaint is customers who turn up saying "I sent a request online" with nothing to connect them to it. With a reference (WH-051226-1656), he searches his inbox and has the bike, the problem and the day in seconds, and the customer has proof they made contact.
 
-**What it does:** after a **confirmed** send, the customer's name and phone are saved in `localStorage` on their own device. Next time, if both boxes are empty, they're filled in, with a banner: "Welcome back, Ama! We've filled in your contact details for you. Not you? Clear my details."
+**How it works:** `makeReference()` builds `WH-` + day, month, year + `-` + hours, minutes from UTC (Ghana is on UTC all year). It's made after the checks pass, so a form with errors never uses one up. It's first in the email and in the subject ("New repair request WH-051226-1656 from Ama"). The current code lives in `let reference`; the WhatsApp link reads it from there through a **closure** (a function remembers the variables around where it was written).
 
-**How it stays safe and private:**
+**Why it stays:** no database or account, no extra work for Kwame, and more useful as requests grow.
 
-- Only the name and phone are saved, never the problem, service, day or reference. In the browser, the stored value was only `{"name":"Ama","phone":"..."}`.
-- A failed send saves nothing.
-- It never overwrites what someone has typed.
-- The name is shown with `textContent`, never `innerHTML`, so a saved name can never run as code.
-- Every storage read and write is wrapped in `try` / `catch`, so private browsing or blocked storage just means nothing is remembered. The form still works.
-- "Clear my details" deletes the saved entry for good.
+**Trade-offs:** minutes, not seconds, keep the code short to read out, but two sends in the same minute share a code. Different names usually tell them apart, except when the same customer sends twice within a minute (section 4.1); adding seconds would fix that. A timeout doesn't prove the request failed, so a retry on a bad connection can send Kwame two emails with different codes.
 
-**Shared phones:** the data stays on the device, not with Kwame or Wheelhouse. On a shared phone, the next person could see the previous name and number, which is why "Not you? Clear my details" sits right at the top of the form.
+## 4. How we tested it
 
-**Why it belongs permanently:** it costs nothing to run, it doesn't change the form for new customers, and it makes the second request faster than the first.
+We ran the checklist on Windows in Chrome and Firefox; the screen-reader row used Narrator on Windows and VoiceOver on Apple. A stand-in server answered success, failure, slow, offline or never, so the 250-a-month limit wasn't used up, and real sends were tested by hand.
 
-## 5. Emmanuel's improvement: a reference number on every request
+| Test                                          | Result                                                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Empty, or spaces only                         | Errors under every required field, focus on Name, nothing sent                                       |
+| Bad phone (`12345`), bad day                  | The right error; Sunday gives the closed message; a half-typed date asks to finish or clear          |
+| Real send                                     | "Sending…", then the confirmation; the email arrived with every field                                |
+| Offline, wrong key, no answer                 | Failure panel, details kept, WhatsApp link with all details; no answer gives up at 15s               |
+| Double tap on Slow 3G                         | One request                                                                                          |
+| Keyboard only                                 | Everything reachable, focus visible, focus jumps to each error and message                           |
+| Screen reader                                 | Labels, errors, the failure message (once) and the confirmation read out                             |
+| JavaScript off                                | `required` checks, then the form posted to Web3Forms and the email arrived                           |
+| Phone vs laptop                               | SMS button only with touch                                                                           |
+| Ways in                                       | Contact and Ask for a quote reach the form; menu on one line at 768, 900, 1024 and 1440px            |
+| Returning customers, reference number         | As described in section 3                                                                            |
+| Older iPhones (`AbortSignal.timeout` removed) | The request still goes through                                                                       |
+| Quality checks, fresh clone                   | `format:check`, `lint` and `build` pass locally and from a fresh clone; `quality` passed on both PRs |
 
-**What the customer sees:** the confirmation starts with **Reference: WH-051226-1656**, under the line "Mention your reference when you bring your bike in."
+### 4.1 What we found when we tried to break it
 
-**What Kwame gets:** the same code as the first field of the email, and in the subject: "New repair request WH-051226-1656 from Ama". The WhatsApp fallback and SMS messages carry a reference too.
+After the last change we ran the course's list of ways careless use breaks working code, in Chrome and Firefox:
 
-**The gap:** Kwame's complaint is about customers who turn up saying "I sent a request online" with nothing to connect them to it. Without a reference, he scrolls through the shop's Outlook inbox guessing by name. With one, he searches for the code and has the bike, the problem and the drop-off day in seconds, while the customer is standing in front of him. It also gives the customer proof that they really made contact, which is the trust the brief says the old site lost.
+| Try this                                 | What happened                                                                                          | What we did          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------- |
+| Try again three times after failures     | One request per tap, one failure panel, details kept                                                   | Nothing needed       |
+| Send, "Send another request", send again | Clean form with name and phone refilled, one request each, but both got the same reference             | Noted in section 3.2 |
+| Send twice fast, then Enter              | One request                                                                                            | Nothing needed       |
+| Type quickly                             | The WhatsApp link only rebuilds while its button shows, and it's a short string, so no debounce needed | Nothing needed       |
+| Reload halfway through                   | Everything typed is cleared; a returning customer gets name and phone back, but not the problem        | Left as a next step  |
 
-**Why it belongs permanently:** it costs nothing to run (no database or account; the code is made in the browser), it adds no work for Kwame, and it gets more useful as requests grow.
+Earlier, our own checks found that five menu links didn't fit at 768px (fixed in 2.5), and ESLint's `no-useless-assignment` caught a line that set `sent = false` when it already was.
 
-**How it works:**
+### 4.2 What review changed
 
-- **`makeReference()`** builds `WH-` + day, month and year + `-` + hours and minutes, from the UTC time. Ghana is on UTC all year, so there's no clock-change problem. `padStart(2, "0")` keeps every code the same length, and the date is day-first, as in Ghana. The year means a code never repeats the following December, so a search finds one request, not two.
-- **One reference per attempt:** `sendRequest()` makes a new code after the checks have passed, so a form with errors never uses one up.
-- **One shared variable:** the current attempt's code lives in `let reference`, shared by the email, the confirmation and the WhatsApp link. The WhatsApp link is rebuilt by an `input` listener that takes no arguments, so it reads the code from there. Only `sendRequest()` and the SMS button change it.
-- **First in the email:** `{ reference, ...Object.fromEntries(new FormData(requestForm)) }` puts it first, so it's the first thing Kwame reads.
-- **WhatsApp fallback:** it carries the same code as the attempt that failed, even after the customer corrects a detail.
-- **SMS button:** it makes its own code, because a text is a request in its own right, and the customer keeps it in their sent messages.
-- **The five one-tap WhatsApp links don't have one,** because they're fixed text.
+Emmanuel reviewed Calvin's pull request (#8) on 4 December and asked for five fixes, all made before it merged: `AbortController` instead of `AbortSignal.timeout()` for older iPhones; Ask for a quote doing its own jump so focus stays; the half-typed date check; rebuilding the WhatsApp message as the form changes; and focusing Try again instead of the alert panel, which screen readers had read twice.
 
-**Trade-offs:**
+## 5. Who built what
 
-- **Minutes, not seconds:** a short code is easier to read out at the counter. Two requests in the same minute would share a code, but they'd have different names next to them.
-- **The code comes from the customer's phone clock.** A wrong clock gives an odd-looking code, but it still matches the email exactly, and the email's own time is the reliable one.
-- **A timeout doesn't prove the request failed.** If Web3Forms received it but answered after 15 seconds, the customer may try again, and Kwame gets two emails with different codes. Rare, but possible on bad connections.
+We each built the full form in our own branch: Calvin on `feature/request-form-calvin` (#8, with returning customers) and Emmanuel on `feature/request-form-emmanuel` (#10, with the reference number). The site can only have one form, so when the branches were combined we kept Calvin's form, and Emmanuel brought his reference number and the tablet menu fix across onto it. His own form stays in his pull request's history.
 
-## 6. How we tested it
+## 6. Reflection
 
-We ran the full checklist on Windows in Chrome and in Firefox. For most rows, a stand-in server answered success, failure, slow, offline or never, so the 250-a-month limit wasn't used up. Real sends were tested by hand.
-
-| #   | Test                                               | Result                                                                                                                                       |
-| --- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Empty send                                         | Errors under every required field, focus on Name, nothing sent                                                                               |
-| 2   | Spaces only                                        | Same as 1                                                                                                                                    |
-| 3   | Bad phone (`12345`)                                | Phone error; it clears while typing a valid number                                                                                           |
-| 4   | Bad day                                            | Past days greyed out; Sunday gives the closed message; a half-typed date gives "Finish the date, or clear it"                                |
-| 5   | Real send                                          | "Sending…", then the confirmation with the reference; the email arrived with every field                                                     |
-| 6   | Double tap on Slow 3G                              | One request only                                                                                                                             |
-| 7   | No internet (DevTools Offline)                     | Failure panel, details kept, WhatsApp link with all details                                                                                  |
-| 8   | Wrong key (changed in DevTools, never in the file) | Failure panel, no false "Sent"; the WhatsApp message carries the attempt's reference and stays in step with edits                            |
-| 9   | Very slow, and no answer at all                    | "Sending…" shows while waiting; with no answer, it gives up after 15 seconds                                                                 |
-| 10  | Keyboard only                                      | Everything reachable, focus visible, focus jumps to the first error and to each message; the reply options are one Tab stop with arrow keys  |
-| 11  | Screen reader (Narrator on Windows, VoiceOver)     | Labels, errors, the failure message (read once) and "Request sent successfully!" read out                                                    |
-| 12  | JavaScript off                                     | Browser `required` checks, then the form posted to Web3Forms and the email arrived                                                           |
-| 13  | Phone vs laptop                                    | SMS button only with touch; its text has its own reference; spaces only is refused                                                           |
-| 14  | Ways in                                            | Contact and Ask for a quote reach the form; the quote link picks Custom builds; all five menu links on one line at 768, 900, 1024 and 1440px |
-| 15  | Returning customers                                | Filled in after a confirmed send; Clear forgets for good; a failed send saves nothing; storage holds only name and phone                     |
-| 16  | Reference number                                   | The same code in the confirmation, the email's subject and first field, and the WhatsApp fallback.                                           |
-| 17  | Older browsers                                     | With `AbortSignal.timeout` removed, as on an older iPhone, the request still goes through                                                    |
-| 18  | Quality checks                                     | `format:check`, `lint` and `build` pass locally, and the `quality` check runs on every pull request                                          |
-
-The "after" screenshots (`docs/ee04/evidence/after-01` to `after-07`) pair with the "before" ones. They were taken with a scripted browser using the example number 024 400 0001, and the sent and failed shots use simulated Web3Forms replies.
-
-ESLint also caught a real mistake before it was committed: `no-useless-assignment` flagged a line that set `sent = false` when it was already false.
-
-## 7. Reflection
-
-- **An outside company sees the details.** Every request passes through Web3Forms on its way to Kwame. The free plan allows 250 submissions a month. If Wheelhouse grows, that limit and the dependency matter, and there's no warning before the limit is reached.
-- **The access key is public on purpose.** It only says which inbox to send to and can't read it, so it's safe in the code on GitHub.
-- **The checks run in the browser.** They help honest customers, but someone could bypass them and post straight to Web3Forms. Server-side checks would need a server, which this static site doesn't have.
-- **Tablets.** A tablet held upright has a touch screen, so it shows the SMS button, though many tablets can't send texts. From 64rem, wide enough for a tablet held sideways, the CSS hides it.
-- **The date format** (`mm/dd/yyyy` on some laptops) comes from the device's language settings, not the website. A Ghanaian phone usually shows `dd/mm/yyyy`.
-- **The dropdown arrow** is the one place we replaced part of a native control. The dropdown itself stays native, and the browser's arrow comes back in high-contrast mode.
-- **Tooling:** `npm ci` reports one critical vulnerability in the development tools. It doesn't affect what customers download, and fixing it would change the lockfile, so it belongs in its own pull request.
-- **Next step: an SMS confirmation.** A text to the customer with their reference would reach them even if they close the page. It isn't safe to build on this site as it stands: SMS gateways charge per message and use a secret API key, and anything in the page's JavaScript is public. It needs a small server-side function to hold the key, a limit on texts per number (or anyone could flood a stranger's phone), and an approved sender name.
-- **How we worked:** we agreed a plan before coding, each built the form independently in our own branch with a different improvement, ran the same testing checklist on both branches, and reviewed each other's pull request, marking every comment blocking or optional.
-- **What we'd do differently:** decide early how the two forms become one, check browser support before using newer features like `AbortSignal.timeout()`, and test on real phones, not only DevTools.
+- **Outside dependency:** every request passes through Web3Forms. The free plan allows 250 a month with no warning before the limit. The access key is public on purpose: it only names the inbox and can't read it.
+- **Browser-only checks:** they help honest customers, but someone could post straight to Web3Forms. Server checks need a server, which this static site doesn't have.
+- **Tablets:** an upright tablet has a touch screen, so it shows the SMS button though many can't send texts. From 64rem the CSS hides it.
+- **A reload loses a half-filled form.** After Send nothing disappears, but a reload before Send clears what was typed. Saving a draft as the customer types, cleared after a confirmed send, would close that gap.
+- **Tooling:** `npm ci` reports one critical vulnerability in the development tools, which customers never download. Fixing it changes the lockfile, so it belongs in its own pull request.
+- **Next step, an SMS confirmation:** it would reach the customer even if they close the page, but SMS gateways use a secret key, and anything in the page is public. It needs a small server function, a limit per number, and an approved sender name.
+- **How we worked:** we agreed a plan, each built the form independently with a different improvement, ran the same checklist on both branches, and reviewed each other's pull request, marking every comment blocking or optional.
+- **What we'd do differently:**
+  - **Decide early which form is the base.** Two full forms meant one had to be dropped when the branches were combined, and the reference number had to be rebuilt.
+  - **Check browser support first.** `AbortSignal.timeout()` was only caught in review.
+  - **Run the "break it" list before review,** not after.

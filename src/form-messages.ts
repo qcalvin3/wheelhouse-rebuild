@@ -11,46 +11,61 @@ import {
   sentTitle,
   sendAnotherButton,
   state,
-} from "./form-elements.js";
-import { fillFromSaved } from "./returning-customers.js";
+  formText,
+  getElement,
+} from "./form-elements";
+import { fillFromSaved } from "./returning-customers";
 
 const WHATSAPP_NUMBER = "233244000001";
 
+// The reply choices are the radio buttons' values in index.html
+type Reply = "WhatsApp" | "SMS" | "Phone call";
+
 // How each reply method reads in the summary
-const REPLY_LABELS = {
+const REPLY_LABELS: Record<Reply, string> = {
   WhatsApp: "WhatsApp",
   SMS: "Text message (SMS)",
   "Phone call": "Phone call",
 };
+const isReply = (value: string): value is Reply => value in REPLY_LABELS;
+
+// What the "Sent" view shows: what was really sent, not what's in the form now
+export type SentSummary = {
+  reference: string;
+  service: string;
+  reply: string;
+  dropoff: string;
+};
 
 // Everything the customer typed, as one readable message for WhatsApp
-export const buildSummary = () => {
+export const buildSummary = (): string => {
   const data = new FormData(requestForm);
   const lines = [
     "Hi Kwame, I'd like to request a repair.",
-    `Name: ${data.get("name").trim()}`,
-    `Phone: ${data.get("phone").trim()}`,
-    `Service: ${data.get("service")}`,
-    `Problem: ${data.get("message").trim()}`,
+    `Name: ${formText(data, "name")}`,
+    `Phone: ${formText(data, "phone")}`,
+    `Service: ${formText(data, "service")}`,
+    `Problem: ${formText(data, "message")}`,
     `Reference: ${state.reference}`,
   ];
-  if (data.get("dropoff")) {
-    lines.push(`Drop-off day: ${data.get("dropoff")}`);
+  const dropoff = formText(data, "dropoff");
+  if (dropoff) {
+    lines.push(`Drop-off day: ${dropoff}`);
   }
-  lines.push(`Please reply: ${data.get("reply")}`);
+  lines.push(`Please reply: ${formText(data, "reply")}`);
   // Leave out details the customer didn't fill in
   return lines.filter((line) => !line.endsWith(": ")).join("\n");
 };
 
 // The WhatsApp message is rebuilt from the form each time, so edits made
 // after a failed send are in it too
-const updateWhatsAppLink = () => {
+const updateWhatsAppLink = (): void => {
   whatsAppButton.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSummary())}`;
 };
 
 // "2026-12-05" becomes "Saturday 5 December"
-const formatDay = (value) => {
-  const [year, month, day] = value.split("-").map(Number);
+const formatDay = (value: string): string => {
+  const [year = 0, month = 1, day = 1] = value.split("-").map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
@@ -59,7 +74,7 @@ const formatDay = (value) => {
 };
 
 // Alert icon: a circle with "!", drawn as shapes and hidden from screen readers
-const makeAlertIcon = () => {
+const makeAlertIcon = (): SVGSVGElement => {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
@@ -72,14 +87,14 @@ const makeAlertIcon = () => {
   return svg;
 };
 
-export const hideFailure = () => {
+export const hideFailure = (): void => {
   failureBox.replaceChildren();
   whatsAppButton.hidden = true;
   whatsAppButton.removeAttribute("href");
 };
 
 // A brand-new panel every time, so its rise-and-shake plays once per failure
-export const showFailed = () => {
+export const showFailed = (): void => {
   const panel = document.createElement("div");
   panel.className = "failure-panel";
   const title = document.createElement("p");
@@ -100,7 +115,7 @@ export const showFailed = () => {
 };
 
 // While sending: spinner + words, button locked, note underneath
-export const setSending = (sending) => {
+export const setSending = (sending: boolean): void => {
   state.isSending = sending;
   sendButton.disabled = sending;
   sendingNote.hidden = !sending;
@@ -108,22 +123,20 @@ export const setSending = (sending) => {
     const spinner = document.createElement("span");
     spinner.className = "spinner";
     spinner.setAttribute("aria-hidden", "true");
-    sendButton.replaceChildren(spinner, "Sending your request\u2026");
+    sendButton.replaceChildren(spinner, "Sending your request…");
   }
 };
 
 // Swap the form for the confirmation view, filled with what was really sent
-export const showSent = (data) => {
-  sentView.querySelector("#sent-reference").textContent = data.reference;
-  sentView.querySelector("#sent-service").textContent = data.service;
-  sentView.querySelector("#sent-reply").textContent =
-    REPLY_LABELS[data.reply] ?? data.reply;
-  const dropoffRow = sentView.querySelector("#sent-dropoff-row");
-  dropoffRow.hidden = !data.dropoff;
-  if (data.dropoff) {
-    sentView.querySelector("#sent-dropoff").textContent = formatDay(
-      data.dropoff
-    );
+export const showSent = (sent: SentSummary): void => {
+  getElement("#sent-reference", sentView).textContent = sent.reference;
+  getElement("#sent-service", sentView).textContent = sent.service;
+  getElement("#sent-reply", sentView).textContent = isReply(sent.reply)
+    ? REPLY_LABELS[sent.reply]
+    : sent.reply;
+  getElement<HTMLElement>("#sent-dropoff-row", sentView).hidden = !sent.dropoff;
+  if (sent.dropoff) {
+    getElement("#sent-dropoff", sentView).textContent = formatDay(sent.dropoff);
   }
   requestForm.hidden = true;
   sentView.hidden = false;
@@ -131,19 +144,17 @@ export const showSent = (data) => {
   sentTitle.focus();
 };
 
-if (requestForm) {
-  requestForm.addEventListener("input", () => {
-    if (!whatsAppButton.hidden) {
-      updateWhatsAppLink();
-    }
-  });
+requestForm.addEventListener("input", () => {
+  if (!whatsAppButton.hidden) {
+    updateWhatsAppLink();
+  }
+});
 
-  // "Send another request": back to an empty form, starting at the first field
-  sendAnotherButton.addEventListener("click", () => {
-    sentView.hidden = true;
-    requestForm.hidden = false;
-    // A returning customer starts at Service; a new one at their name
-    const returning = fillFromSaved();
-    (returning ? fields.service : fields.name).focus();
-  });
-}
+// "Send another request": back to an empty form, starting at the first field
+sendAnotherButton.addEventListener("click", () => {
+  sentView.hidden = true;
+  requestForm.hidden = false;
+  // A returning customer starts at Service; a new one at their name
+  const returning = fillFromSaved();
+  (returning ? fields.service : fields.name).focus();
+});

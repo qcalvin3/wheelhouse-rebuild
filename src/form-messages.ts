@@ -3,9 +3,15 @@
 import {
   failureBox,
   fields,
+  formValue,
   requestForm,
   sendAnotherButton,
   sendButton,
+  sentDropoff,
+  sentDropoffRow,
+  sentReference,
+  sentReply,
+  sentService,
   sentTitle,
   sentView,
   whatsAppButton,
@@ -15,50 +21,59 @@ import { fillFromSaved } from "./returning-customers";
 
 const WHATSAPP_NUMBER = "233244000001";
 
-// How each reply method reads in the summary
-const REPLY_LABELS = {
+// The three reply methods the form offers, and how each reads in the summary.
+// Record: a reply method added to the type must get a label here too
+type Reply = "WhatsApp" | "SMS" | "Phone call";
+const REPLY_LABELS: Readonly<Record<Reply, string>> = {
   WhatsApp: "WhatsApp",
   SMS: "Text message (SMS)",
   "Phone call": "Phone call",
 };
+const isReply = (value: string): value is Reply =>
+  Object.hasOwn(REPLY_LABELS, value);
+
+// What the "Sent" view shows: the request as it was actually sent
+export type SentRequest = {
+  readonly reference: string;
+  readonly service: string;
+  readonly reply: string;
+  readonly dropoff: string;
+};
 
 // Everything the customer typed, as one readable message for WhatsApp
-export const buildSummary = () => {
-  const data = new FormData(requestForm);
+export const buildSummary = (): string => {
   const lines = [
     "Hi Kwame, I'd like to request a repair.",
-    `Name: ${data.get("name").trim()}`,
-    `Phone: ${data.get("phone").trim()}`,
-    `Service: ${data.get("service")}`,
-    `Problem: ${data.get("message").trim()}`,
+    `Name: ${formValue("name").trim()}`,
+    `Phone: ${formValue("phone").trim()}`,
+    `Service: ${formValue("service")}`,
+    `Problem: ${formValue("message").trim()}`,
     `Reference: ${currentReference()}`,
   ];
-  if (data.get("dropoff")) {
-    lines.push(`Drop-off day: ${data.get("dropoff")}`);
+  if (formValue("dropoff")) {
+    lines.push(`Drop-off day: ${formValue("dropoff")}`);
   }
-  lines.push(`Please reply: ${data.get("reply")}`);
+  lines.push(`Please reply: ${formValue("reply")}`);
   // Leave out details the customer didn't fill in
   return lines.filter((line) => !line.endsWith(": ")).join("\n");
 };
 
-// "2026-12-05" becomes "Saturday 5 December"
-const formatDay = (value) => {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+// "2026-12-05" becomes "Saturday 5 December" ("T00:00": the customer's clock)
+const formatDay = (value: string): string =>
+  new Date(`${value}T00:00`).toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-};
 
 // The WhatsApp message is rebuilt from the form each time, so edits made
 // after a failed send are in it too
-const updateWhatsAppLink = () => {
+const updateWhatsAppLink = (): void => {
   whatsAppButton.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSummary())}`;
 };
 
 // Alert icon: a circle with "!", drawn as shapes and hidden from screen readers
-const makeAlertIcon = () => {
+const makeAlertIcon = (): SVGSVGElement => {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
@@ -71,14 +86,14 @@ const makeAlertIcon = () => {
   return svg;
 };
 
-export const hideFailure = () => {
+export const hideFailure = (): void => {
   failureBox.replaceChildren();
   whatsAppButton.hidden = true;
   whatsAppButton.removeAttribute("href");
 };
 
 // A brand-new panel every time, so its rise-and-shake plays once per failure
-export const showFailed = () => {
+export const showFailed = (): void => {
   const panel = document.createElement("div");
   panel.className = "failure-panel";
   const title = document.createElement("p");
@@ -99,17 +114,15 @@ export const showFailed = () => {
 };
 
 // Swap the form for the confirmation view, filled with what was really sent
-export const showSent = (data) => {
-  sentView.querySelector("#sent-reference").textContent = data.reference;
-  sentView.querySelector("#sent-service").textContent = data.service;
-  sentView.querySelector("#sent-reply").textContent =
-    REPLY_LABELS[data.reply] ?? data.reply;
-  const dropoffRow = sentView.querySelector("#sent-dropoff-row");
-  dropoffRow.hidden = !data.dropoff;
-  if (data.dropoff) {
-    sentView.querySelector("#sent-dropoff").textContent = formatDay(
-      data.dropoff
-    );
+export const showSent = (request: SentRequest): void => {
+  sentReference.textContent = request.reference;
+  sentService.textContent = request.service;
+  sentReply.textContent = isReply(request.reply)
+    ? REPLY_LABELS[request.reply]
+    : request.reply;
+  sentDropoffRow.hidden = !request.dropoff;
+  if (request.dropoff) {
+    sentDropoff.textContent = formatDay(request.dropoff);
   }
   requestForm.hidden = true;
   sentView.hidden = false;
@@ -117,7 +130,7 @@ export const showSent = (data) => {
   sentTitle.focus();
 };
 
-export const setUpMessages = () => {
+export const setUpMessages = (): void => {
   // While the WhatsApp fallback is showing, keep its message up to date
   requestForm.addEventListener("input", () => {
     if (!whatsAppButton.hidden) {

@@ -14,7 +14,7 @@ export default [
     files: ["**/*.ts"],
   })),
   {
-    files: ["js/**/*.js", "src/**/*.{js,ts}"],
+    files: ["src/**/*.{js,ts}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

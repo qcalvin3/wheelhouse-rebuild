@@ -14,7 +14,8 @@ const MESSAGE_MIN = 14;
 const isFieldId = (id: string): id is FieldId => id in fields;
 
 // The message for one field, or "" if it's fine.
-// trim() removes spaces at both ends, so spaces only counts as empty.
+// trim() only removes spaces at the start and end. A message of only spaces
+// becomes "", which the empty checks below then reject.
 export const checkField = (field: Field): string => {
   const value = field.value.trim();
   const id = field.id;

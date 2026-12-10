@@ -20,7 +20,7 @@ export const fields = {
   phone: getElement<HTMLInputElement>("#phone", requestForm),
   service: getElement<HTMLSelectElement>("#service", requestForm),
   message: getElement<HTMLTextAreaElement>("#message", requestForm),
-  dropoff: getElement<HTMLInputElement>("#dropoff", requestForm),
+  dropoff: getElement<HTMLSelectElement>("#dropoff", requestForm),
 };
 
 // "name" | "phone" | "service" | "message" | "dropoff"

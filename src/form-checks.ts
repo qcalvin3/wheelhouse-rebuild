@@ -6,29 +6,6 @@ import type { Field, FieldId } from "./form-elements";
 // Ghana mobile numbers: 0 + 9 digits, or 233 / +233 + 9 digits
 const GHANA_PHONE = /^(?:0|\+?233)\d{9}$/;
 
-// Today's date as YYYY-MM-DD on the customer's own clock
-const todayText = (): string => {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-};
-
-// Drop-off day is optional, but it can't be in the past or a Sunday
-const checkDay = (value: string): string => {
-  if (value === "") {
-    return "";
-  }
-  if (value < todayText()) {
-    return "Pick today or a later day";
-  }
-  const [year = 0, month = 1, day = 1] = value.split("-").map(Number);
-  if (new Date(year, month - 1, day).getDay() === 0) {
-    return "We're closed on Sundays. Pick Monday to Saturday.";
-  }
-  return "";
-};
-
 // True for the ids the form checks, so the switch below can cover every one
 const isFieldId = (id: string): id is FieldId => id in fields;
 
@@ -52,12 +29,8 @@ export const checkField = (field: Field): string => {
     case "message":
       return value ? "" : "Tell Kwame what's wrong with the bike";
     case "dropoff":
-      // A half-typed date reads as "" but the browser flags it as badInput,
-      // so it isn't let through as "no day chosen"
-      if (field.validity.badInput) {
-        return "Finish the date, or clear it";
-      }
-      return checkDay(value);
+      // The list only holds open days, and "Not sure yet" is allowed
+      return "";
     default: {
       // A field added to the form but not to this switch stops the build here
       const missed: never = id;
@@ -104,9 +77,6 @@ export const checkForm = (): boolean => {
 // Our own messages under each field replace the browser's pop-ups.
 // Without JavaScript, the "required" attributes still stop an empty form.
 requestForm.noValidate = true;
-
-// The date picker greys out days before today
-fields.dropoff.min = todayText();
 
 // Clear a field's error as soon as the customer fixes it. The input event can
 // come from any control in the form, so only the checked fields are looked at

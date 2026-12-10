@@ -4,6 +4,7 @@ import "./site-nav";
 import "./shop-details";
 import "./service-cards"; // before form-shortcuts: it adds the quote links
 import "./service-options";
+import "./dropoff-days";
 import "./repair-explanations"; // before form-shortcuts: it adds request links
 import "./form-checks";
 import "./form-messages";

@@ -526,12 +526,13 @@
                   <p class="note" id="dropoff-hint">
                     Walk-ins are welcome too.
                   </p>
-                  <input
-                    type="date"
+                  <select
                     id="dropoff"
                     name="dropoff"
                     aria-describedby="dropoff-hint dropoff-error"
-                  />
+                  >
+                    <!-- Open days drawn from src/data/services.ts by dropoff-days.ts -->
+                  </select>
                   <p class="field-error" id="dropoff-error"></p>
                 </div>
               </div>

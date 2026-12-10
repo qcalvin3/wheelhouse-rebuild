@@ -5,7 +5,7 @@ import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 export default [
   {
-    ignores: ["dist/**", "node_modules/**"],
+    ignores: ["dist/**", "node_modules/**", "reminder-build/**"],
   },
   js.configs.recommended,
   // TypeScript rules only for .ts files; plain .js keeps the rules above
@@ -37,6 +37,15 @@ export default [
         "error",
         { argsIgnorePattern: "^_" },
       ],
+    },
+  },
+  {
+    // Scripts run by GitHub Actions with Node, where printing is the output
+    files: ["scripts/**/*.ts"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: globals.node,
     },
   },
   {

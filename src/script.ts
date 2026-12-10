@@ -1,6 +1,7 @@
 // Wheelhouse Bike Repair: script.ts
 // The page's entry script. Each file below sets up one part of the page.
 import "./site-nav";
+import "./service-cards"; // before form-shortcuts: it adds the quote links
 import "./form-checks";
 import "./form-messages";
 import "./form-send";

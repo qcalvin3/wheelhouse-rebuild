@@ -41,7 +41,8 @@ wheelhouse-rebuild/
 │   ├── pull_request_template.md   # Standardises PR descriptions before review
 │   └── workflows/
 │       ├── ci.yml                 # Runs format, lint, and build checks on GitHub Actions
-│       └── deploy.yml             # Builds the site and publishes dist/ to GitHub Pages from main
+│       ├── deploy.yml             # Builds the site and publishes dist/ to GitHub Pages from main
+│       └── price-reminder.yml     # Every Monday, opens an issue before prices go out of date
 ├── .husky/
 │   └── pre-commit                 # Runs lint-staged automatically before every local commit
 ├── css/
@@ -52,18 +53,22 @@ wheelhouse-rebuild/
 │   └── ee03/
 │       └── setup.md               # EE03 shared setup and tooling explanation
 ├── images/                        # Optimised shop and repair imagery
+├── scripts/
+│   └── price-reminder.ts          # Lists prices about to go out of date, for the weekly reminder
 ├── src/
 │   ├── data/                      # Service data, its types, start-up checks and price wording
-│   └── script.js                  # Entry script: menu, request form and returning customers
+│   ├── script.ts                  # Entry script: imports one module per part of the page
+│   └── *.ts                       # The modules: menu, cards, drop-off days, form checks, sending
 ├── .gitattributes                 # Enforces consistent LF line endings across Windows and Linux
 ├── .gitignore                     # Keeps generated dependencies and build artefacts out of Git
 ├── .prettierignore                # Stops Prettier reformatting dist/, node_modules/, docs/ee01, docs/ee02, and lockfiles
 ├── .prettierrc.json               # Shared formatting rules across editors and OSes
 ├── eslint.config.js               # ESLint flat config
-├── index.html                     # Entry HTML loading src/script.js with type="module"
+├── index.html                     # Entry HTML loading src/script.ts with type="module"
 ├── package.json                   # Project scripts, devDependencies, and lint-staged config
 ├── package-lock.json              # Pins exact dependency versions across machines and CI
 ├── README.md                      # Two-command quick start and documentation index
+├── tsconfig.json                  # Strict TypeScript checks for src/ and scripts/
 └── vite.config.js                 # Configures Vite with relative asset paths (base: './')
 ```
 
@@ -122,8 +127,13 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 ### Vite (`vite.config.js` and `<script type="module">` in `index.html`)
 
-- **What it does:** Provides a fast local HTTP dev server (`npm run dev`), bundles and minifies HTML, CSS, ES module JS, and images into `dist/` (`npm run build`), serves the production bundle locally (`npm run preview`), and sets `base: './'` in `vite.config.js` so built asset links remain relative on subpath hosts like GitHub Pages. Loading `js/script.js` with `type="module"` tells Vite to include it in the module graph.
-- **What goes wrong without it:** Without `type="module"`, Vite skips bundling `script.js` and the mobile menu and SMS button silently stop working in production. Without `base: './'`, root-relative `/assets/...` paths break when deployed under `/<repo-name>/` on GitHub Pages.
+- **What it does:** Provides a fast local HTTP dev server (`npm run dev`), bundles and minifies HTML, CSS, ES module JS, and images into `dist/` (`npm run build`), serves the production bundle locally (`npm run preview`), and sets `base: './'` in `vite.config.js` so built asset links remain relative on subpath hosts like GitHub Pages. Loading `src/script.ts` with `type="module"` tells Vite to include it, and every module it imports, in the module graph.
+- **What goes wrong without it:** Without `type="module"`, Vite skips bundling `script.ts` and the mobile menu and SMS button silently stop working in production. Without `base: './'`, root-relative `/assets/...` paths break when deployed under `/<repo-name>/` on GitHub Pages.
+
+### TypeScript (`tsconfig.json`)
+
+- **What it does:** Type-checks everything in `src/` and `scripts/` with `strict` and `noUncheckedIndexedAccess` on. `npm run build` runs `tsc --noEmit` before `vite build`, because Vite removes the types without checking them. The shared data shape lives in `src/data/types.ts`.
+- **What goes wrong without it:** Vite alone would build and ship code with type errors, such as a price missing from a service or a misspelt field id, and the mistake would only show on Kwame's live site. With the check in the build script, CI fails instead.
 
 ### Line endings (`.gitattributes`)
 
@@ -137,7 +147,7 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 ### ESLint (`eslint.config.js` and `eslint-config-prettier`)
 
-- **What it does:** Checks JavaScript for probable bugs using ESLint's flat config: globally ignores `dist/` and `node_modules/`, starts from `@eslint/js` recommended rules, scopes `globals.browser` (`window`, `document`) to `src/**/*.{js,ts}` and `globals.node` to `*.config.js` files, enforces strict equality (`eqeqeq`), `const`/`let` (`no-var`, `prefer-const`), unused-variable errors (`no-unused-vars`), and `"no-console": "error"` to block stray `console.log` calls, and places `eslint-config-prettier` **last** in the config array.
+- **What it does:** Checks JavaScript for probable bugs using ESLint's flat config: globally ignores `dist/`, `node_modules/` and `reminder-build/`, starts from `@eslint/js` recommended rules, scopes `globals.browser` (`window`, `document`) to `src/**/*.{js,ts}` and `globals.node` to `*.config.js` files and `scripts/**/*.ts`, enforces strict equality (`eqeqeq`), `const`/`let` (`no-var`, `prefer-const`), unused-variable errors (`no-unused-vars`), and `"no-console": "error"` to block stray `console.log` calls, and places `eslint-config-prettier` **last** in the config array.
 - **What goes wrong without it:** Prettier will happily format broken code, such as a mistyped variable name, dead code, or a loose `==` coercion bug, without warning. Conversely, without `globals.browser`, ESLint flags every `document.querySelector` call as undefined; without global `ignores: ["dist/**"]`, ESLint fails trying to lint minified build output; and without `eslint-config-prettier` at the end, ESLint and Prettier fight over stylistic rules.
 
 ### Husky and `lint-staged` (`.husky/pre-commit`)
@@ -154,6 +164,11 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 - **What it does:** On every push to `main`, and by hand from the Actions tab, installs the locked dependencies with `npm ci`, runs `npm run build`, and publishes the built `dist/` folder to GitHub Pages. It needs Settings > Pages > Source set to "GitHub Actions", and the `github-pages` environment allows only `main` to deploy.
 - **What goes wrong without it:** Pages used to serve the repository's files exactly as they are, so the live site ran `js/script.js` straight from the repo. Once the scripts become TypeScript, browsers would receive `.ts` files they can't run, and the menu and request form would stop working. Allowing only `main` also means unreleased `develop` work can't reach Kwame's live site, even through a manual run.
+
+### Weekly price reminder (`.github/workflows/price-reminder.yml`)
+
+- **What it does:** Every Monday morning, and by hand from the Actions tab, bundles `scripts/price-reminder.ts` with Vite and runs it with Node. The script uses the same `isStale` rule as the service cards to list every price that will stop showing within two weeks. If any are listed and no reminder is already open, it opens a "Prices to confirm with Kwame" issue. Scheduled runs use the workflow file on the default branch (`develop`).
+- **What goes wrong without it:** An out-of-date price quietly turns into "Ask Kwame for today's price" on the live site, and nobody notices until a customer asks. The reminder gives at least a week's notice to confirm prices with Kwame first.
 
 ---
 

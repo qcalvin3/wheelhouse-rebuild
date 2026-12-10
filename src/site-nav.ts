@@ -5,9 +5,10 @@
 // @media (min-width: 48rem) in css/styles.css
 const DESKTOP_BREAKPOINT = "(min-width: 48rem)";
 
-export const setUpSiteNav = () => {
+export const setUpSiteNav = (): void => {
   const menu = document.querySelector(".site-nav details");
-  if (!menu) {
+  // instanceof checks it really is a <details>, so TypeScript knows .open exists
+  if (!(menu instanceof HTMLDetailsElement)) {
     return;
   }
 
@@ -15,7 +16,7 @@ export const setUpSiteNav = () => {
 
   // On tablets and up the links sit in the header, so keep the menu open there
   const wideScreen = window.matchMedia(DESKTOP_BREAKPOINT);
-  const syncMenuToScreen = () => {
+  const syncMenuToScreen = (): void => {
     menu.open = wideScreen.matches;
   };
   syncMenuToScreen();
@@ -29,9 +30,15 @@ export const setUpSiteNav = () => {
     }
   });
 
-  // Close after a link is chosen, so the menu doesn't cover the section
+  // Close after a link is chosen, so the menu doesn't cover the section.
+  // event.target can be any node, so check it is an element before .closest
   menu.addEventListener("click", (event) => {
-    if (event.target.closest("a") && !wideScreen.matches) {
+    const clicked = event.target;
+    if (
+      clicked instanceof Element &&
+      clicked.closest("a") &&
+      !wideScreen.matches
+    ) {
       menu.open = false;
     }
   });
@@ -40,13 +47,16 @@ export const setUpSiteNav = () => {
   menu.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu.open && !wideScreen.matches) {
       menu.open = false;
-      toggle.focus();
+      toggle?.focus();
     }
   });
 
-  // Close when keyboard focus moves outside the menu
+  // Close when keyboard focus moves outside the menu. relatedTarget is where
+  // focus went, or null when it left the page
   menu.addEventListener("focusout", (event) => {
-    if (!menu.contains(event.relatedTarget) && !wideScreen.matches) {
+    const next = event.relatedTarget;
+    const stillInside = next instanceof Node && menu.contains(next);
+    if (!stillInside && !wideScreen.matches) {
       menu.open = false;
     }
   });

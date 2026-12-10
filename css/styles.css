@@ -390,6 +390,10 @@ a:hover {
 }
 
 /* Services and prices (block 5) */
+/* "Prices last updated on …" under the cards */
+.service-list + .note {
+  margin: var(--space-3) 0 0;
+}
 .service-list {
   display: grid;
   gap: var(--space-3);

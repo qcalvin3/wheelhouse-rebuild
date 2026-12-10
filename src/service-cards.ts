@@ -106,3 +106,28 @@ getElement<HTMLUListElement>("#services .service-list").replaceChildren(
     makeCard(service, priceFor(service))
   )
 );
+
+// "Prices last updated on 10 December 2026". The oldest checkedOn is used,
+// so the prices never look fresher than they are. Left hidden when the data
+// has a problem, because the priced jobs then show no numbers
+const oldestCheck = (): IsoDate | undefined => {
+  const dates = Object.values(services).flatMap((service) =>
+    service.pricing.kind === "afterInspection"
+      ? []
+      : [service.pricing.checkedOn]
+  );
+  return dates.sort()[0];
+};
+
+const oldest = oldestCheck();
+if (problems.length === 0 && oldest) {
+  const updatedLine = getElement<HTMLParagraphElement>("#prices-updated");
+  const date = new Date(oldest).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  updatedLine.textContent = `Prices last updated on ${date}.`;
+  updatedLine.hidden = false;
+}

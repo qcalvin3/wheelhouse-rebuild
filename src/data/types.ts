@@ -61,8 +61,13 @@ export type ServiceChoice = ServiceId | "something-else";
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
+// A time of day on the 24-hour clock, like "08:00" or "17:30"
+export type TimeOfDay = `${number}:${number}`;
+
 export type ShopSettings = {
   readonly storageFeeCedisPerDay: number;
   readonly openDays: readonly Weekday[];
+  readonly opens: TimeOfDay;
+  readonly closes: TimeOfDay;
   readonly priceStaleAfterDays: number; // after this many days a price is no longer shown
 };

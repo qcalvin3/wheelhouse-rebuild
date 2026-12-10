@@ -51,14 +51,15 @@ wheelhouse-rebuild/
 │   └── ee03/
 │       └── setup.md               # EE03 shared setup and tooling explanation
 ├── images/                        # Optimised shop and repair imagery
-├── js/
-│   └── script.js                  # Mobile navigation and SMS/WhatsApp booking interactions
+├── src/
+│   ├── data/                      # Service data, its types, start-up checks and price wording
+│   └── script.js                  # Entry script: menu, request form and returning customers
 ├── .gitattributes                 # Enforces consistent LF line endings across Windows and Linux
 ├── .gitignore                     # Keeps generated dependencies and build artefacts out of Git
 ├── .prettierignore                # Stops Prettier reformatting dist/, node_modules/, docs/ee01, docs/ee02, and lockfiles
 ├── .prettierrc.json               # Shared formatting rules across editors and OSes
 ├── eslint.config.js               # ESLint flat config
-├── index.html                     # Entry HTML loading js/script.js with type="module"
+├── index.html                     # Entry HTML loading src/script.js with type="module"
 ├── package.json                   # Project scripts, devDependencies, and lint-staged config
 ├── package-lock.json              # Pins exact dependency versions across machines and CI
 ├── README.md                      # Two-command quick start and documentation index
@@ -69,7 +70,7 @@ wheelhouse-rebuild/
 
 We added `node_modules/`, `dist/`, log files, and OS clutter (`.DS_Store`, `Thumbs.db`) to `.gitignore` **before** installing packages or running builds:
 
-- **Committed (`index.html`, `css/`, `js/`, `images/`, `package.json`, `package-lock.json`, config files):** Hand-written source code and dependency definitions that cannot be regenerated automatically if deleted.
+- **Committed (`index.html`, `css/`, `src/`, `images/`, `package.json`, `package-lock.json`, config files):** Hand-written source code and dependency definitions that cannot be regenerated automatically if deleted.
 - **Ignored (`node_modules/` and `dist/`):** Safe to delete at any time and regenerate via `npm install` (`npm ci`) and `npm run build`. Committing `node_modules/` or `dist/` bloats repository history and creates massive, unreadable merge conflicts in compiled bundles that neither developer wrote by hand.
 
 ---
@@ -135,7 +136,7 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 ### ESLint (`eslint.config.js` and `eslint-config-prettier`)
 
-- **What it does:** Checks JavaScript for probable bugs using ESLint's flat config: globally ignores `dist/` and `node_modules/`, starts from `@eslint/js` recommended rules, scopes `globals.browser` (`window`, `document`) to `js/**/*.js` and `globals.node` to `*.config.js` files, enforces strict equality (`eqeqeq`), `const`/`let` (`no-var`, `prefer-const`), unused-variable errors (`no-unused-vars`), and `"no-console": "error"` to block stray `console.log` calls, and places `eslint-config-prettier` **last** in the config array.
+- **What it does:** Checks JavaScript for probable bugs using ESLint's flat config: globally ignores `dist/` and `node_modules/`, starts from `@eslint/js` recommended rules, scopes `globals.browser` (`window`, `document`) to `src/**/*.{js,ts}` and `globals.node` to `*.config.js` files, enforces strict equality (`eqeqeq`), `const`/`let` (`no-var`, `prefer-const`), unused-variable errors (`no-unused-vars`), and `"no-console": "error"` to block stray `console.log` calls, and places `eslint-config-prettier` **last** in the config array.
 - **What goes wrong without it:** Prettier will happily format broken code, such as a mistyped variable name, dead code, or a loose `==` coercion bug, without warning. Conversely, without `globals.browser`, ESLint flags every `document.querySelector` call as undefined; without global `ignores: ["dist/**"]`, ESLint fails trying to lint minified build output; and without `eslint-config-prettier` at the end, ESLint and Prettier fight over stylistic rules.
 
 ### Husky and `lint-staged` (`.husky/pre-commit`)

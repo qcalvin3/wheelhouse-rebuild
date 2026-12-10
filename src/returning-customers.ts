@@ -11,17 +11,26 @@ import {
 
 const STORAGE_KEY = "wheelhouse-customer";
 
+export type SavedCustomer = { readonly name: string; readonly phone: string };
+
 // Storage can be blocked (private browsing, full storage, strict settings).
 // Every read and write is wrapped, so if it fails the form works as normal.
-const loadCustomer = () => {
+const loadCustomer = (): SavedCustomer | null => {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    // unknown: whatever is stored may have been changed or broken, so it is
+    // checked field by field before it is trusted
+    const saved: unknown = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ?? "null"
+    );
     if (
-      saved &&
+      typeof saved === "object" &&
+      saved !== null &&
+      "name" in saved &&
       typeof saved.name === "string" &&
+      "phone" in saved &&
       typeof saved.phone === "string"
     ) {
-      return saved;
+      return { name: saved.name, phone: saved.phone };
     }
   } catch {
     // Blocked or unreadable: treat them as a new customer
@@ -29,7 +38,7 @@ const loadCustomer = () => {
   return null;
 };
 
-export const saveCustomer = ({ name, phone }) => {
+export const saveCustomer = ({ name, phone }: SavedCustomer): void => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ name, phone }));
   } catch {
@@ -37,7 +46,7 @@ export const saveCustomer = ({ name, phone }) => {
   }
 };
 
-const forgetCustomer = () => {
+const forgetCustomer = (): void => {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -47,7 +56,7 @@ const forgetCustomer = () => {
 
 // Fill name and phone only when both boxes are empty, so we never overwrite
 // what someone typed. Returns true when a returning customer was filled in.
-export const fillFromSaved = () => {
+export const fillFromSaved = (): boolean => {
   const saved = loadCustomer();
   if (!saved || fields.name.value || fields.phone.value) {
     returningNote.hidden = true;
@@ -61,7 +70,7 @@ export const fillFromSaved = () => {
   return true;
 };
 
-export const setUpReturningCustomers = () => {
+export const setUpReturningCustomers = (): void => {
   // "Not you? Clear my details": forget them for good on this device
   clearDetailsButton.addEventListener("click", () => {
     forgetCustomer();
@@ -74,7 +83,9 @@ export const setUpReturningCustomers = () => {
   // A changed name means it may be someone else: stop welcoming the saved
   // customer, and clear their number if it is still the one we filled in
   fields.name.addEventListener("input", () => {
-    if (returningNote.hidden) return;
+    if (returningNote.hidden) {
+      return;
+    }
     returningNote.hidden = true;
     const saved = loadCustomer();
     if (saved && fields.phone.value === saved.phone) {

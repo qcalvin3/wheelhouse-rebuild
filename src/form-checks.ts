@@ -6,6 +6,10 @@ import type { Field, FieldId } from "./form-elements";
 // Ghana mobile numbers: 0 + 9 digits, or 233 / +233 + 9 digits
 const GHANA_PHONE = /^(?:0|\+?233)\d{9}$/;
 
+// "Brakes" alone doesn't tell Kwame much. Runs of spaces count as one,
+// so a short word padded with spaces doesn't get through
+const MESSAGE_MIN = 14;
+
 // True for the ids the form checks, so the switch below can cover every one
 const isFieldId = (id: string): id is FieldId => id in fields;
 
@@ -27,7 +31,12 @@ export const checkField = (field: Field): string => {
     case "service":
       return value ? "" : "Choose a service";
     case "message":
-      return value ? "" : "Tell Kwame what's wrong with the bike";
+      if (!value) {
+        return "Tell Kwame what's wrong with the bike";
+      }
+      return value.replace(/\s+/g, " ").length < MESSAGE_MIN
+        ? "Add a little more detail, like the example above"
+        : "";
     case "dropoff":
       // The list only holds open days, and "Not sure yet" is allowed
       return "";

@@ -107,15 +107,18 @@ getElement<HTMLUListElement>("#services .service-list").replaceChildren(
   )
 );
 
-// "Prices last updated on 10 December 2026". The oldest checkedOn is used,
-// so the prices never look fresher than they are. Left hidden when the data
-// has a problem, because the priced jobs then show no numbers
+// "Prices last updated on 10 December 2026". The oldest confirmed date is
+// used, so the prices never look fresher than they are. An unconfirmed price
+// shows no number, so it has no date here. Left hidden when no price is
+// confirmed, or the data has a problem, because then no numbers show
 const oldestCheck = (): IsoDate | undefined => {
-  const dates = Object.values(services).flatMap((service) =>
-    service.pricing.kind === "afterInspection"
+  const dates = Object.values(services).flatMap((service) => {
+    const pricing = service.pricing;
+    return pricing.kind === "afterInspection" ||
+      pricing.checkedOn === "not confirmed"
       ? []
-      : [service.pricing.checkedOn]
-  );
+      : [pricing.checkedOn];
+  });
   return dates.sort()[0];
 };
 

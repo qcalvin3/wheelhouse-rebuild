@@ -1,6 +1,7 @@
 // The weekly price reminder, run by .github/workflows/price-reminder.yml.
-// Prints a GitHub issue body listing every price that will stop showing on
-// the site within REMIND_DAYS, using the same isStale rule as the cards.
+// Prints a GitHub issue body listing every price that isn't confirmed, or will
+// stop showing on the site within REMIND_DAYS, using the same isStale rule as
+// the cards.
 // Prints nothing when every price is fine, so no issue is opened.
 import { services, settings } from "../src/data/services";
 import { isStale } from "../src/data/describe-price";
@@ -32,6 +33,9 @@ const due = Object.values(services).flatMap((service) => {
   ) {
     return [];
   }
+  if (pricing.checkedOn === "not confirmed") {
+    return [`- **${service.name}**: not confirmed yet, so its price is hidden`];
+  }
   // The first day the card shows "Ask Kwame for today's price"
   const hiddenFrom = isoDay(
     Date.parse(pricing.checkedOn) + (settings.priceStaleAfterDays + 1) * DAY_MS
@@ -39,17 +43,17 @@ const due = Object.values(services).flatMap((service) => {
   const when = isStale(pricing.checkedOn, today, settings)
     ? `hidden since ${hiddenFrom}`
     : `hidden from ${hiddenFrom}`;
-  return [`- **${service.name}**: last updated ${pricing.checkedOn}, ${when}`];
+  return [`- **${service.name}**: confirmed on ${pricing.checkedOn}, ${when}`];
 });
 
 if (due.length > 0) {
   console.log(
     [
-      `These prices stop showing on the site ${settings.priceStaleAfterDays} days after they were last updated. After that, customers see "Ask Kwame for today's price" instead of a number.`,
+      `A price only shows on the site once Kwame has confirmed it, and for ${settings.priceStaleAfterDays} days after that. The rest of the time, customers see "Ask Kwame for today's price" instead of a number.`,
       "",
       ...due,
       "",
-      "To fix: ask Kwame to confirm each price, then update `cedis` and `checkedOn` for that service in `src/data/services.ts`.",
+      "To fix: ask Kwame to confirm each price, then set `cedis` and `checkedOn` (the date he confirmed it) for that service in `src/data/services.ts`.",
     ].join("\n")
   );
 }

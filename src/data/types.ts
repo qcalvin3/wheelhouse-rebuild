@@ -7,17 +7,21 @@ export type BikeType = "standard" | "mountain";
 // A calendar date written as "2026-12-03". The start-up check confirms it is a real date
 export type IsoDate = `${number}-${number}-${number}`;
 
+// When Kwame last confirmed a price. "not confirmed" means it was copied from
+// the old site and he hasn't confirmed it yet, so the page doesn't show it
+export type CheckedOn = IsoDate | "not confirmed";
+
 // The three ways a job can be priced. "kind" says which one this is
 export type Pricing =
   | {
       readonly kind: "fixed";
       readonly cedis: number;
-      readonly checkedOn: IsoDate;
+      readonly checkedOn: CheckedOn;
     }
   | {
       readonly kind: "dependsOnBike";
       readonly cedis: Readonly<Record<BikeType, number>>;
-      readonly checkedOn: IsoDate;
+      readonly checkedOn: CheckedOn;
     }
   | {
       readonly kind: "afterInspection";

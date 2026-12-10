@@ -69,7 +69,9 @@ function checkPricing(
           `${where} price must be a whole number above 0: ${pricing.cedis}`
         );
       }
-      checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
+      if (pricing.checkedOn !== "not confirmed") {
+        checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
+      }
       return;
     case "dependsOnBike":
       for (const [bike, cedis] of Object.entries(pricing.cedis)) {
@@ -79,7 +81,9 @@ function checkPricing(
           );
         }
       }
-      checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
+      if (pricing.checkedOn !== "not confirmed") {
+        checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
+      }
       return;
     case "afterInspection":
       return;

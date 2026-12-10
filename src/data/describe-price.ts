@@ -1,6 +1,13 @@
-// Turns a service's pricing into the words a customer reads. The cards, the
-// request form and the request email all use this, so they can never disagree.
-import type { BikeType, IsoDate, Service, ShopSettings } from "./types";
+// Turns a service's pricing into the words a customer reads. Anything that
+// shows a price (the cards, and the request form or email if they show one)
+// should use this, so they can never disagree.
+import type {
+  BikeType,
+  CheckedOn,
+  IsoDate,
+  Service,
+  ShopSettings,
+} from "./types";
 
 export const STALE_TEXT = "Ask Kwame for today's price";
 export const AFTER_INSPECTION_TEXT =
@@ -8,12 +15,16 @@ export const AFTER_INSPECTION_TEXT =
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// True when a price was last checked more than priceStaleAfterDays ago
+// True when a price hasn't been confirmed, or was confirmed more than
+// priceStaleAfterDays ago. Either way the page shows STALE_TEXT instead
 export function isStale(
-  checkedOn: IsoDate,
+  checkedOn: CheckedOn,
   today: IsoDate,
   settings: ShopSettings
 ): boolean {
+  if (checkedOn === "not confirmed") {
+    return true;
+  }
   const days = (Date.parse(today) - Date.parse(checkedOn)) / DAY_MS;
   return days > settings.priceStaleAfterDays;
 }

@@ -1,7 +1,8 @@
 // Wheelhouse's services, stock and shop settings: the one place prices live.
 // A price change is an edit here and a new checkedOn date; nothing on the page repeats it.
-// Every checkedOn below is the date the price was copied from the old site, not a
-// date Kwame confirmed it: the brief says these prices are out of date.
+// Every price below was copied from the old site, which the brief says shows prices
+// Kwame no longer charges, so each is "not confirmed" and the page shows "Ask Kwame
+// for today's price" instead. When he confirms one, set its cedis and the date.
 import type { ServiceTable, ShopSettings, StockItem } from "./types";
 
 import tyrePhoto from "../../images/tyre.webp";
@@ -25,7 +26,7 @@ export const services: ServiceTable = {
       width: 373,
       height: 249,
     },
-    pricing: { kind: "fixed", cedis: 60, checkedOn: "2026-12-10" },
+    pricing: { kind: "fixed", cedis: 60, checkedOn: "not confirmed" },
   },
   "tune-up": {
     id: "tune-up",
@@ -40,7 +41,7 @@ export const services: ServiceTable = {
       width: 656,
       height: 437,
     },
-    pricing: { kind: "fixed", cedis: 80, checkedOn: "2026-12-10" },
+    pricing: { kind: "fixed", cedis: 80, checkedOn: "not confirmed" },
   },
   "brake-overhaul": {
     id: "brake-overhaul",
@@ -59,7 +60,7 @@ export const services: ServiceTable = {
       kind: "dependsOnBike",
       // mountain: placeholder until Kwame confirms the price
       cedis: { standard: 120, mountain: 150 },
-      checkedOn: "2026-12-10",
+      checkedOn: "not confirmed",
     },
   },
   "gear-system": {
@@ -79,7 +80,7 @@ export const services: ServiceTable = {
       kind: "dependsOnBike",
       // mountain: placeholder until Kwame confirms the price
       cedis: { standard: 150, mountain: 180 },
-      checkedOn: "2026-12-10",
+      checkedOn: "not confirmed",
     },
   },
   "full-rebuild": {

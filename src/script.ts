@@ -3,6 +3,7 @@
 import "./site-nav";
 import "./service-cards"; // before form-shortcuts: it adds the quote links
 import "./service-options";
+import "./repair-explanations"; // before form-shortcuts: it adds request links
 import "./form-checks";
 import "./form-messages";
 import "./form-send";

@@ -265,6 +265,15 @@ a:hover {
   background: var(--color-primary-soft);
 }
 
+/* The section on screen (set by nav-highlight.ts): a thick underline as well
+   as the colour, so it is never shown by colour alone */
+.site-nav ul a[aria-current="true"] {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
 /* ---------- 5. Hero: what, where, hours, call (blocks 2 and 3) ---------- */
 /* Photo behind the text. On phones a dark layer covers the whole photo;
    on laptops it fades out on the right so the photo shows, while the text

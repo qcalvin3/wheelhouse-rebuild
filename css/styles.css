@@ -418,6 +418,7 @@ a:hover {
   color: var(--color-primary);
   font-size: var(--font-size-lead);
   font-weight: 700;
+  text-wrap: balance; /* splits "standard · mountain" prices into even halves */
 }
 
 /* How it works (block 6) */

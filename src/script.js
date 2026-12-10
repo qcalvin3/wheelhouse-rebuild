@@ -1,13 +1,13 @@
 // Wheelhouse Bike Repair: script.js
 // The page's starting point. Each part lives in its own file; this one only
 // sets them up, in the order the page needs them.
-import { setUpSiteNav } from "./site-nav.js";
-import { requestForm } from "./form-elements.js";
-import { setUpChecks } from "./form-checks.js";
-import { setUpMessages } from "./form-messages.js";
-import { setUpShortcuts } from "./form-shortcuts.js";
-import { setUpReturningCustomers } from "./returning-customers.js";
-import { setUpSending } from "./form-send.js";
+import { setUpSiteNav } from "./site-nav";
+import { requestForm } from "./form-elements";
+import { setUpChecks } from "./form-checks";
+import { setUpMessages } from "./form-messages";
+import { setUpShortcuts } from "./form-shortcuts";
+import { setUpReturningCustomers } from "./returning-customers";
+import { setUpSending } from "./form-send";
 
 setUpSiteNav();
 

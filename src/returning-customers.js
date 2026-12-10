@@ -7,7 +7,7 @@ import {
   fields,
   returningName,
   returningNote,
-} from "./form-elements.js";
+} from "./form-elements";
 
 const STORAGE_KEY = "wheelhouse-customer";
 

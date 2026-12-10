@@ -1,6 +1,6 @@
 // Checking the form before sending: one rule per field, errors shown under
 // each field, and focus moved to the first one that needs fixing.
-import { fields, requestForm } from "./form-elements.js";
+import { fields, requestForm } from "./form-elements";
 
 // Ghana mobile numbers: 0 + 9 digits, or 233 / +233 + 9 digits
 const GHANA_PHONE = /^(?:0|\+?233)\d{9}$/;

@@ -1,9 +1,9 @@
 // Shortcuts into a request: the text-message (SMS) button on touch phones,
 // and the "Ask for a quote" links that pick a service for the customer.
-import { fields, requestForm, sentView, smsButton } from "./form-elements.js";
-import { checkField, clearError, showError } from "./form-checks.js";
-import { buildSummary } from "./form-messages.js";
-import { newReference } from "./reference.js";
+import { fields, requestForm, sentView, smsButton } from "./form-elements";
+import { checkField, clearError, showError } from "./form-checks";
+import { buildSummary } from "./form-messages";
+import { newReference } from "./reference";
 
 export const setUpShortcuts = () => {
   // Text message (SMS): touch phones only.

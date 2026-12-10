@@ -9,9 +9,9 @@ import {
   sentTitle,
   sentView,
   whatsAppButton,
-} from "./form-elements.js";
-import { currentReference } from "./reference.js";
-import { fillFromSaved } from "./returning-customers.js";
+} from "./form-elements";
+import { currentReference } from "./reference";
+import { fillFromSaved } from "./returning-customers";
 
 const WHATSAPP_NUMBER = "233244000001";
 

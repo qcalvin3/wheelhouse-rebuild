@@ -1,10 +1,10 @@
 // Sending the request to Web3Forms, and deciding what the customer sees
 // next: "Sent" only when Web3Forms confirms it, otherwise the failure panel.
-import { requestForm, sendButton, sendingNote } from "./form-elements.js";
-import { checkForm } from "./form-checks.js";
-import { hideFailure, showFailed, showSent } from "./form-messages.js";
-import { newReference } from "./reference.js";
-import { saveCustomer } from "./returning-customers.js";
+import { requestForm, sendButton, sendingNote } from "./form-elements";
+import { checkForm } from "./form-checks";
+import { hideFailure, showFailed, showSent } from "./form-messages";
+import { newReference } from "./reference";
+import { saveCustomer } from "./returning-customers";
 
 // True while a request is on its way, so a second tap can be ignored
 let isSending = false;

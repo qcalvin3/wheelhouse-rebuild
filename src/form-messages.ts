@@ -15,6 +15,7 @@ import {
   getElement,
 } from "./form-elements";
 import { fillFromSaved } from "./returning-customers";
+import { serviceNameFor } from "./service-options";
 
 const WHATSAPP_NUMBER = "233244000001";
 
@@ -44,7 +45,7 @@ export const buildSummary = (): string => {
     "Hi Kwame, I'd like to request a repair.",
     `Name: ${formText(data, "name")}`,
     `Phone: ${formText(data, "phone")}`,
-    `Service: ${formText(data, "service")}`,
+    `Service: ${serviceNameFor(formText(data, "service"))}`,
     `Problem: ${formText(data, "message")}`,
     `Reference: ${state.reference}`,
   ];

@@ -47,11 +47,10 @@ const makeCard = (service: Service, priceText: string): HTMLLIElement => {
   card.append(title, photo, summary, price);
 
   // A job with no price yet gets a link that starts a request for it.
-  // data-service holds the name because the dropdown's values are names
   if (service.pricing.kind === "afterInspection") {
     const link = document.createElement("a");
     link.href = "#request";
-    link.dataset.service = service.name;
+    link.dataset.service = service.id;
     link.textContent = "Ask for a quote";
     const linkLine = document.createElement("p");
     linkLine.className = "price";

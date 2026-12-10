@@ -4,6 +4,7 @@ import { requestForm, sendButton, state, formText } from "./form-elements";
 import { checkForm } from "./form-checks";
 import { hideFailure, setSending, showSent, showFailed } from "./form-messages";
 import { saveCustomer } from "./returning-customers";
+import { serviceNameFor } from "./service-options";
 
 // A reference the customer can quote at the workshop: WH-051226-1432 is
 // 5 Dec 2026 at 14:32. UTC is Ghana time all year, so no clock-change problem
@@ -38,7 +39,8 @@ const sendRequest = async (): Promise<void> => {
   const request = {
     name: formText(form, "name"),
     phone: formText(form, "phone"),
-    service: formText(form, "service"),
+    // The dropdown sends an id; Kwame's email and the Sent view show the name
+    service: serviceNameFor(formText(form, "service")),
     message: formText(form, "message"),
     dropoff: formText(form, "dropoff"),
     reply: formText(form, "reply"),

@@ -167,7 +167,7 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 ### Weekly price reminder (`.github/workflows/price-reminder.yml`)
 
-- **What it does:** Every Monday morning, and by hand from the Actions tab, bundles `scripts/price-reminder.ts` with Vite and runs it with Node. The script uses the same `isStale` rule as the service cards to list every price that will stop showing within two weeks. If any are listed and no reminder is already open, it opens a "Prices to confirm with Kwame" issue. Scheduled runs use the workflow file on the default branch (`develop`).
+- **What it does:** Every Monday morning, and by hand from the Actions tab, bundles `scripts/price-reminder.ts` with Vite and runs it with Node. The script uses the same `isStale` rule as the service cards to list every price that will stop showing within two weeks. If any are listed and no reminder is already open, it opens a "Prices to confirm with Kwame" issue. Scheduled runs use the workflow file on the default branch (`develop`), but it checks out `main`, so it checks the prices customers actually see.
 - **What goes wrong without it:** An out-of-date price quietly turns into "Ask Kwame for today's price" on the live site, and nobody notices until a customer asks. The reminder gives at least a week's notice to confirm prices with Kwame first.
 
 ---

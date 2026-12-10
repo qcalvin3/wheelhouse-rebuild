@@ -18,8 +18,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      # The schedule runs from develop, but customers see main's prices
+      - name: Checkout the live site's code
         uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v5

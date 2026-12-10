@@ -1,16 +1,29 @@
 // Sending the request to Web3Forms, and deciding what the customer sees
 // next: "Sent" only when Web3Forms confirms it, otherwise the failure panel.
-import { requestForm, sendButton, sendingNote } from "./form-elements";
+import {
+  formValue,
+  requestForm,
+  sendButton,
+  sendingNote,
+} from "./form-elements";
 import { checkForm } from "./form-checks";
-import { hideFailure, showFailed, showSent } from "./form-messages";
+import {
+  hideFailure,
+  showFailed,
+  showSent,
+  type SentRequest,
+} from "./form-messages";
 import { newReference } from "./reference";
 import { saveCustomer } from "./returning-customers";
+
+// Give up on Web3Forms after this long
+const TIMEOUT_MS = 15_000;
 
 // True while a request is on its way, so a second tap can be ignored
 let isSending = false;
 
 // While sending: spinner + words, button locked, note underneath
-const setSending = (sending) => {
+const setSending = (sending: boolean): void => {
   isSending = sending;
   sendButton.disabled = sending;
   sendingNote.hidden = !sending;
@@ -22,7 +35,15 @@ const setSending = (sending) => {
   }
 };
 
-const sendRequest = async () => {
+// Web3Forms' answer is outside our code, so it arrives as unknown and only
+// counts as sent when it really says { success: true }
+const isConfirmed = (reply: unknown): boolean =>
+  typeof reply === "object" &&
+  reply !== null &&
+  "success" in reply &&
+  reply.success === true;
+
+const sendRequest = async (): Promise<void> => {
   // A second tap while sending does nothing
   if (isSending) {
     return;
@@ -32,20 +53,28 @@ const sendRequest = async () => {
   // One reference per attempt, made after the checks have passed.
   // First in the data, so it's the first line of Kwame's email
   const reference = newReference();
-  const data = {
+  const name = formValue("name").trim();
+  const phone = formValue("phone").trim();
+  const data: Record<string, FormDataEntryValue> = {
     reference,
     ...Object.fromEntries(new FormData(requestForm)),
+    name,
+    phone,
+    message: formValue("message").trim(),
+    subject: `New repair request ${reference} from ${name}`,
   };
-
-  for (const key of ["name", "phone", "message"]) {
-    data[key] = data[key].trim();
-  }
-  data.subject = `New repair request ${reference} from ${data.name}`;
+  // What the "Sent" view will show, read before the form is cleared
+  const request: SentRequest = {
+    reference,
+    service: formValue("service"),
+    reply: formValue("reply"),
+    dropoff: formValue("dropoff"),
+  };
 
   // AbortSignal.timeout() isn't in older Safari (before iOS 16), so the
   // 15-second limit is built from AbortController, which works back to iOS 12
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   let sent = false;
   try {
@@ -58,9 +87,9 @@ const sendRequest = async () => {
       body: JSON.stringify(data),
       signal: controller.signal,
     });
-    const result = await response.json();
+    const reply: unknown = await response.json();
     // "Sent" only when Web3Forms itself confirms it
-    sent = response.ok && result.success === true;
+    sent = response.ok && isConfirmed(reply);
   } catch {
     // No internet, the 15-second timeout, or a broken reply: sent stays false
   } finally {
@@ -71,20 +100,20 @@ const sendRequest = async () => {
   if (sent) {
     requestForm.reset();
     sendButton.textContent = "Send request";
-    showSent(data);
-    saveCustomer(data);
+    showSent(request);
+    saveCustomer({ name, phone });
   } else {
     showFailed();
   }
 };
 
-export const setUpSending = () => {
+export const setUpSending = (): void => {
   requestForm.addEventListener("submit", (event) => {
     // Stop the browser's own send; we decide when it's ready
     event.preventDefault();
     if (!checkForm()) {
       return;
     }
-    sendRequest();
+    void sendRequest();
   });
 };

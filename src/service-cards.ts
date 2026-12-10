@@ -8,7 +8,7 @@ import {
   STALE_TEXT,
   AFTER_INSPECTION_TEXT,
 } from "./data/describe-price";
-import type { IsoDate, Service } from "./data/types";
+import type { BikeType, IsoDate, Service } from "./data/types";
 import { getElement } from "./form-elements";
 
 const isIsoDate = (value: string): value is IsoDate =>
@@ -23,7 +23,13 @@ const todayInGhana = (): IsoDate => {
   return today;
 };
 
-const makeCard = (service: Service, priceText: string): HTMLLIElement => {
+const BIKE_TYPES: readonly BikeType[] = ["standard", "mountain"];
+
+// The words that stand in for a price are shown plainly, not as a price
+const isNote = (text: string): boolean =>
+  text === STALE_TEXT || text === AFTER_INSPECTION_TEXT;
+
+const makeCard = (service: Service, priceLines: string[]): HTMLLIElement => {
   const card = document.createElement("li");
   card.className = "service-card";
 
@@ -41,9 +47,17 @@ const makeCard = (service: Service, priceText: string): HTMLLIElement => {
   const summary = document.createElement("p");
   summary.textContent = service.summary;
 
+  // One line per price, so a bike-dependent job lists each bike type on its own
   const price = document.createElement("p");
-  price.className = "price";
-  price.textContent = priceText;
+  price.className = priceLines.some(isNote) ? "price price-note" : "price";
+  price.append(
+    ...priceLines.map((text) => {
+      const line = document.createElement("span");
+      line.className = "price-line";
+      line.textContent = text;
+      return line;
+    })
+  );
   card.append(title, photo, summary, price);
 
   // A job with no price yet gets a link that starts a request for it.
@@ -53,7 +67,7 @@ const makeCard = (service: Service, priceText: string): HTMLLIElement => {
     link.dataset.service = service.id;
     link.textContent = "Ask for a quote";
     const linkLine = document.createElement("p");
-    linkLine.className = "price";
+    linkLine.className = "quote-line";
     linkLine.append(link);
     card.append(linkLine);
   }
@@ -69,13 +83,22 @@ for (const problem of problems) {
 
 // A wrong price is worse than no price: if the data has any problem, priced
 // jobs ask the customer to check with Kwame instead of showing a number
-const priceFor = (service: Service): string => {
-  if (problems.length === 0) {
-    return describePrice(service, today, settings);
+const priceFor = (service: Service): string[] => {
+  if (problems.length > 0) {
+    return [
+      service.pricing.kind === "afterInspection"
+        ? AFTER_INSPECTION_TEXT
+        : STALE_TEXT,
+    ];
   }
-  return service.pricing.kind === "afterInspection"
-    ? AFTER_INSPECTION_TEXT
-    : STALE_TEXT;
+  const allPrices = describePrice(service, today, settings);
+  // A stale price is one line of STALE_TEXT, not one per bike type
+  if (service.pricing.kind !== "dependsOnBike" || allPrices === STALE_TEXT) {
+    return [allPrices];
+  }
+  return BIKE_TYPES.map((bikeType) =>
+    describePrice(service, today, settings, bikeType)
+  );
 };
 
 getElement<HTMLUListElement>("#services .service-list").replaceChildren(

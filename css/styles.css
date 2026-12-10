@@ -418,7 +418,22 @@ a:hover {
   color: var(--color-primary);
   font-size: var(--font-size-lead);
   font-weight: 700;
-  text-wrap: balance; /* splits "standard · mountain" prices into even halves */
+}
+
+.price-line {
+  display: block; /* each bike type's price on its own line */
+}
+
+/* "Kwame prices this…" and "Ask Kwame for today's price": words, not a price */
+.price-note {
+  color: var(--color-muted);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+}
+
+.quote-line {
+  margin: var(--space-2) 0 0;
+  font-weight: 700;
 }
 
 /* How it works (block 6) */

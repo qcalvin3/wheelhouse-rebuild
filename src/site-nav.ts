@@ -3,7 +3,7 @@
 // Shared tablet/desktop breakpoint: keep 48rem in sync with
 // @media (min-width: 48rem) in css/styles.css
 const DESKTOP_BREAKPOINT = "(min-width: 48rem)";
-const menu = document.querySelector(".site-nav details");
+const menu = document.querySelector<HTMLDetailsElement>(".site-nav details");
 
 if (menu) {
   const toggle = menu.querySelector("summary");
@@ -24,9 +24,15 @@ if (menu) {
     }
   });
 
-  // Close after a link is chosen, so the menu doesn't cover the section
+  // Close after a link is chosen, so the menu doesn't cover the section.
+  // The click can land on text, which isn't an Element, so that's checked first
   menu.addEventListener("click", (event) => {
-    if (event.target.closest("a") && !wideScreen.matches) {
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest("a") &&
+      !wideScreen.matches
+    ) {
       menu.open = false;
     }
   });
@@ -35,13 +41,16 @@ if (menu) {
   menu.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu.open && !wideScreen.matches) {
       menu.open = false;
-      toggle.focus();
+      toggle?.focus();
     }
   });
 
-  // Close when keyboard focus moves outside the menu
+  // Close when keyboard focus moves outside the menu. relatedTarget is null
+  // when focus leaves the page, which also counts as outside
   menu.addEventListener("focusout", (event) => {
-    if (!menu.contains(event.relatedTarget) && !wideScreen.matches) {
+    const next = event.relatedTarget;
+    const stillInside = next instanceof Node && menu.contains(next);
+    if (!stillInside && !wideScreen.matches) {
       menu.open = false;
     }
   });

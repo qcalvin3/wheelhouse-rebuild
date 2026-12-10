@@ -45,7 +45,7 @@ Every commit runs ESLint and Prettier on the files you staged. Every pull reques
 ```
 index.html          the page
 css/styles.css      all styles; colours, spacing and sizes are variables at the top
-js/script.js        menu, request form, SMS button, saved details and reference number (the form still sends without it)
+src/script.js        menu, request form, SMS button, saved details and reference number (the form still sends without it)
 images/             compressed WebP photos
 docs/ee01/          EE01 write-up, diagnosis, audit and screenshots
 docs/ee02/          EE02 write-up, audit of Emmanuel's site and screenshots

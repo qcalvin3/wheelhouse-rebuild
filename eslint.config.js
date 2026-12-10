@@ -11,7 +11,7 @@ export default defineConfig([
   js.configs.recommended,
   {
     // Browser code, JavaScript or TypeScript: the same house rules for both
-    files: ["js/**/*.js", "src/**/*.{js,ts}"],
+    files: ["src/**/*.{js,ts}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

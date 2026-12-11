@@ -10,9 +10,11 @@ import { setUpShortcuts } from "./form-shortcuts";
 import { setUpReturningCustomers } from "./returning-customers";
 import { setUpSending } from "./form-send";
 import { drawServiceOptions } from "./service-options";
+import { drawRepairs } from "./repairs";
 
 drawServiceCards();
 drawServiceOptions();
+drawRepairs();
 setUpSiteNav();
 setUpChecks();
 setUpMessages();

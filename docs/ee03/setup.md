@@ -40,7 +40,8 @@ wheelhouse-rebuild/
 ├── .github/
 │   ├── pull_request_template.md   # Standardises PR descriptions before review
 │   └── workflows/
-│       └── ci.yml                 # Runs format, lint, and build checks on GitHub Actions
+│       ├── ci.yml                 # Runs format, lint, and build checks on GitHub Actions
+│       └── deploy.yml             # Builds the site and publishes dist/ to GitHub Pages from main
 ├── .husky/
 │   └── pre-commit                 # Runs lint-staged automatically before every local commit
 ├── css/
@@ -147,6 +148,11 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 - **What it does:** Boots a clean `ubuntu-latest` virtual machine with Node 22 on pushes and pull requests targeting `develop` and `main`, installs exact locked dependencies via `npm ci`, and runs `npm run format:check`, `npm run lint`, and `npm run build`, reporting a visible green or red status check directly on the pull request.
 - **What goes wrong without it:** Local pre-commit hooks can be skipped with `git commit --no-verify` or fail silently if someone edits a file before running `npm install`. CI runs on a neutral machine that cannot be bypassed, proving that formatting, linting, and the production build all pass before any human spends time reviewing or merging the pull request.
+
+### GitHub Pages deploy (`.github/workflows/deploy.yml`)
+
+- **What it does:** On every push to `main`, and by hand from the Actions tab, installs the locked dependencies with `npm ci`, runs `npm run build`, and publishes the built `dist/` folder to GitHub Pages. It needs Settings > Pages > Source set to "GitHub Actions", and the `github-pages` environment allows only `main` to deploy.
+- **What goes wrong without it:** Pages used to serve the repository's files exactly as they are, so the live site ran `js/script.js` straight from the repo. Once the scripts become TypeScript, browsers would receive `.ts` files they can't run, and the menu and request form would stop working. Allowing only `main` also means unreleased `develop` work can't reach Kwame's live site, even through a manual run.
 
 ---
 

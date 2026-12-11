@@ -1,6 +1,6 @@
-// Rules the types can't express: empty or placeholder text, prices that
-// aren't whole numbers above 0, and dates or times that don't exist.
-// checkData returns every problem it finds; an empty list means all is well.
+// Checks the data for what its types can't: empty or placeholder text, prices
+// that aren't whole positive numbers, dates that don't exist, and impossible settings.
+// Returns a list of problems in plain words; an empty list means the data is fine.
 import type {
   IsoDate,
   Pricing,
@@ -10,114 +10,154 @@ import type {
   TimeOfDay,
 } from "./types";
 
-const PLACEHOLDERS = ["...", "todo", "tbc"];
+const PLACEHOLDERS = ["...", "todo", "tbc", "tbd", "lorem"];
 const MIN_EXPLANATION_LENGTH = 40;
 
-// Something real is written: not "", not spaces, not "..." or "TODO"
-const isFilledIn = (text: string): boolean => {
-  const trimmed = text.trim();
-  return trimmed !== "" && !PLACEHOLDERS.includes(trimmed.toLowerCase());
-};
-
-// Rules out 0, -5 and 59.5
-const isWholeAboveZero = (value: number): boolean =>
+const isWholePositive = (value: number): boolean =>
   Number.isInteger(value) && value > 0;
 
-// Exactly "2026-12-10", and a day that exists ("2026-02-30" does not)
-const isRealDate = (date: IsoDate): boolean => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return false;
+function checkText(where: string, value: string, problems: string[]): void {
+  const text = value.trim();
+  if (text === "") {
+    problems.push(`${where} is empty`);
+  } else if (PLACEHOLDERS.some((word) => text.toLowerCase().includes(word))) {
+    problems.push(`${where} still has placeholder text: "${text}"`);
   }
-  const parsed = new Date(`${date}T00:00:00Z`);
+}
+
+// A real calendar date: "2026-02-30" parses as a date in some browsers, so the
+// parts are compared after the round trip
+export function isRealDate(value: string): boolean {
+  const parsed = new Date(`${value}T00:00:00Z`);
   return (
-    !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date)
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === value
   );
-};
+}
 
-// "17:30" becomes 1050 minutes after midnight; anything else becomes NaN
-const minutesOf = (time: TimeOfDay): number => {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
-  return match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
-};
+function checkDate(
+  where: string,
+  value: IsoDate,
+  today: IsoDate,
+  problems: string[]
+): void {
+  if (!isRealDate(value)) {
+    problems.push(`${where} is not a real date: "${value}"`);
+  } else if (value > today) {
+    problems.push(`${where} is in the future: "${value}"`);
+  }
+}
 
-const checkPricing = (pricing: Pricing, today: IsoDate): string[] => {
+function minutesOf(time: TimeOfDay): number | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(time);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
+}
+
+function checkPricing(
+  where: string,
+  pricing: Pricing,
+  today: IsoDate,
+  problems: string[]
+): void {
   switch (pricing.kind) {
     case "fixed":
-    case "dependsOnBike": {
-      const problems: string[] = [];
-      const prices =
-        pricing.kind === "fixed"
-          ? [pricing.cedis]
-          : Object.values(pricing.cedis);
-      if (!prices.every(isWholeAboveZero)) {
-        problems.push("every price must be a whole number above 0");
+      // An unconfirmed price has no number or date to check
+      if (pricing.checkedOn === "not confirmed") return;
+      if (!isWholePositive(pricing.cedis)) {
+        problems.push(
+          `${where} price must be a whole number above 0: ${pricing.cedis}`
+        );
       }
-      if (!isRealDate(pricing.checkedOn) || pricing.checkedOn > today) {
-        problems.push(`checkedOn ${pricing.checkedOn} is not a real past date`);
+      checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
+      return;
+    case "dependsOnBike":
+      if (pricing.checkedOn === "not confirmed") return;
+      for (const [bike, cedis] of Object.entries(pricing.cedis)) {
+        if (!isWholePositive(cedis)) {
+          problems.push(
+            `${where} ${bike} price must be a whole number above 0: ${cedis}`
+          );
+        }
       }
-      return problems;
-    }
+      checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
+      return;
     case "afterInspection":
-      return []; // no price and no date to check
+      return;
     default: {
-      const missed: never = pricing; // a fourth kind stops the build here
-      return missed;
+      const missed: never = pricing;
+      problems.push(
+        `${where} has an unknown kind of pricing: ${JSON.stringify(missed)}`
+      );
     }
   }
-};
+}
 
-const checkService = (service: Service, today: IsoDate): string[] => {
-  const problems: string[] = [];
-  const texts = {
-    name: service.name,
-    summary: service.summary,
-    explanation: service.explanation,
-    "photo alt text": service.photo.alt,
-  };
-  for (const [field, text] of Object.entries(texts)) {
-    if (!isFilledIn(text)) {
-      problems.push(`${field} is empty or a placeholder`);
-    }
-  }
+function checkService(
+  service: Service,
+  today: IsoDate,
+  problems: string[]
+): void {
+  const where = `Service "${service.id}"`;
+  checkText(`${where} name`, service.name, problems);
+  checkText(`${where} summary`, service.summary, problems);
+  checkText(`${where} explanation`, service.explanation, problems);
+  checkText(`${where} photo alt text`, service.photo.alt, problems);
   if (service.explanation.trim().length < MIN_EXPLANATION_LENGTH) {
-    problems.push(`explanation is under ${MIN_EXPLANATION_LENGTH} characters`);
+    problems.push(
+      `${where} explanation is shorter than ${MIN_EXPLANATION_LENGTH} characters`
+    );
   }
-  if (![service.photo.width, service.photo.height].every(isWholeAboveZero)) {
-    problems.push("photo width and height must be whole numbers above 0");
+  if (
+    !isWholePositive(service.photo.width) ||
+    !isWholePositive(service.photo.height)
+  ) {
+    problems.push(
+      `${where} photo width and height must be whole numbers above 0`
+    );
   }
-  problems.push(...checkPricing(service.pricing, today));
-  return problems.map((problem) => `${service.id}: ${problem}`);
-};
+  checkPricing(where, service.pricing, today, problems);
+}
 
-const checkSettings = (settings: ShopSettings): string[] => {
-  const problems: string[] = [];
-  if (!isWholeAboveZero(settings.storageFeeCedisPerDay)) {
-    problems.push("storage fee must be a whole number above 0");
-  }
-  if (!isWholeAboveZero(settings.priceStaleAfterDays)) {
-    problems.push("priceStaleAfterDays must be a whole number above 0");
-  }
+function checkSettings(settings: ShopSettings, problems: string[]): void {
   if (settings.openDays.length === 0) {
-    problems.push("the shop must be open at least one day");
+    problems.push("Settings: openDays has no days");
   }
   if (new Set(settings.openDays).size !== settings.openDays.length) {
-    problems.push("openDays lists a day twice");
+    problems.push("Settings: openDays lists a day twice");
+  }
+  if (!isWholePositive(settings.storageFeeCedisPerDay)) {
+    problems.push(
+      "Settings: storageFeeCedisPerDay must be a whole number above 0"
+    );
+  }
+  if (!isWholePositive(settings.priceStaleAfterDays)) {
+    problems.push(
+      "Settings: priceStaleAfterDays must be a whole number above 0"
+    );
   }
   const opens = minutesOf(settings.opens);
   const closes = minutesOf(settings.closes);
-  if (Number.isNaN(opens) || Number.isNaN(closes)) {
-    problems.push("opens and closes must look like 08:00");
+  if (opens === null || closes === null) {
+    problems.push(
+      `Settings: opens and closes must be times like "08:00": "${settings.opens}", "${settings.closes}"`
+    );
   } else if (opens >= closes) {
-    problems.push("opens must be earlier than closes");
+    problems.push("Settings: opens must be earlier than closes");
   }
-  return problems.map((problem) => `settings: ${problem}`);
-};
+}
 
-export const checkData = (
+export function checkData(
   services: ServiceTable,
   settings: ShopSettings,
   today: IsoDate
-): string[] => [
-  ...Object.values(services).flatMap((service) => checkService(service, today)),
-  ...checkSettings(settings),
-];
+): string[] {
+  const problems: string[] = [];
+  for (const service of Object.values(services)) {
+    checkService(service, today, problems);
+  }
+  checkSettings(settings, problems);
+  return problems;
+}

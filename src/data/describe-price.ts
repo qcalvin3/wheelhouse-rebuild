@@ -1,30 +1,41 @@
-// Turns a service's pricing into the words a customer reads. The cards, the
-// request form and Kwame's email all use this, so they can never disagree.
-import type { BikeType, IsoDate, Service, ShopSettings } from "./types";
+// Turns a service's pricing into the words a customer reads. Anything that
+// shows a price (the cards, and the request form or email if they show one)
+// should use this, so they can never disagree.
+import { BIKE_TYPES } from "./types";
+import type {
+  BikeType,
+  CheckedOn,
+  IsoDate,
+  Service,
+  ShopSettings,
+} from "./types";
 
 export const STALE_TEXT = "Ask Kwame for today's price";
-export const NO_PRICE_TEXT = "Kwame prices this once he has seen what's needed";
+export const AFTER_INSPECTION_TEXT =
+  "Kwame prices this once he has seen what's needed";
 
-const DAY_IN_MS = 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Today's date in Ghana, which is on UTC all year
-export const todayInGhana = (): IsoDate =>
-  // toISOString always starts with YYYY-MM-DD, so the first 10 characters fit IsoDate
-  new Date().toISOString().slice(0, 10) as IsoDate;
-
-// Older than the agreed limit, or a date that can't be read: don't trust the price
-const isStale = (
-  checkedOn: IsoDate,
+// True when a price hasn't been confirmed, was confirmed more than
+// priceStaleAfterDays ago, or has a date that can't be read. Either way the
+// page shows STALE_TEXT instead
+export function isStale(
+  checkedOn: CheckedOn,
   today: IsoDate,
   settings: ShopSettings
-): boolean => {
-  const ageInDays = (Date.parse(today) - Date.parse(checkedOn)) / DAY_IN_MS;
-  if (Number.isNaN(ageInDays)) {
+): boolean {
+  if (checkedOn === "not confirmed") {
     return true;
   }
-  return ageInDays > settings.priceStaleAfterDays;
-};
+  const days = (Date.parse(today) - Date.parse(checkedOn)) / DAY_MS;
+  // An unreadable date gives NaN, and NaN > 60 is false, which would count
+  // as fresh. So NaN counts as stale
+  return Number.isNaN(days) || days > settings.priceStaleAfterDays;
+}
 
+// bikeType is only used by dependsOnBike: without it both prices are listed
+// (the cards); with it, just that bike's price (the form line and the email).
+// A stale price shows STALE_TEXT either way.
 export function describePrice(
   service: Service,
   today: IsoDate,
@@ -34,24 +45,29 @@ export function describePrice(
   const pricing = service.pricing;
   switch (pricing.kind) {
     case "fixed":
-      return isStale(pricing.checkedOn, today, settings)
-        ? STALE_TEXT
-        : `GH₵ ${pricing.cedis}`;
-    case "dependsOnBike":
-      if (isStale(pricing.checkedOn, today, settings)) {
+      if (
+        pricing.checkedOn === "not confirmed" ||
+        isStale(pricing.checkedOn, today, settings)
+      ) {
         return STALE_TEXT;
       }
-      if (bikeType) {
-        return `GH₵ ${pricing.cedis[bikeType]} for a ${bikeType} bike`;
+      return `GH₵ ${pricing.cedis}`;
+    case "dependsOnBike": {
+      if (
+        pricing.checkedOn === "not confirmed" ||
+        isStale(pricing.checkedOn, today, settings)
+      ) {
+        return STALE_TEXT;
       }
-      // Every bike type is in cedis (the type requires it), so none is left out
-      return Object.entries(pricing.cedis)
-        .map(([bike, cedis]) => `GH₵ ${cedis} ${bike}`)
-        .join(" · ");
+      const cedis = pricing.cedis;
+      return bikeType
+        ? `GH₵ ${cedis[bikeType]} (${bikeType} bike)`
+        : BIKE_TYPES.map((type) => `GH₵ ${cedis[type]} ${type}`).join(" · ");
+    }
     case "afterInspection":
-      return NO_PRICE_TEXT;
+      return AFTER_INSPECTION_TEXT;
     default: {
-      const missed: never = pricing; // a fourth kind stops the build here
+      const missed: never = pricing;
       return missed;
     }
   }

@@ -1,8 +1,9 @@
 // The service cards, drawn from src/data/services.ts. Names, photos, text
 // and prices all come from the data, so a price change is one edit there.
-import { describePrice, todayInGhana } from "./data/describe-price";
+import { describePrice } from "./data/describe-price";
 import { services, settings } from "./data/services";
 import type { IsoDate, Service } from "./data/types";
+import { todayInGhana } from "./today";
 
 // One card. textContent everywhere: the data is only ever shown as text
 const makeCard = (service: Service, today: IsoDate): HTMLLIElement => {

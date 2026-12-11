@@ -1,24 +1,31 @@
 // The shape of Wheelhouse's data, agreed for both EE05 branches.
 // A value is the actual thing (120); a type is the rule it must follow (number).
 
-// "standard" covers road, hybrid, BMX and kids' bikes
-export type BikeType = "standard" | "mountain";
+// "standard" covers road, hybrid, BMX and kids' bikes. The list is written
+// once here and BikeType is made from it, so code that goes through every
+// bike type can't miss one that is added later
+export const BIKE_TYPES = ["standard", "mountain"] as const;
+export type BikeType = (typeof BIKE_TYPES)[number];
 
 // A calendar date written as "2026-12-03". The start-up check confirms it is a real date
 export type IsoDate = `${number}-${number}-${number}`;
 
+// When Kwame last confirmed a price, or "not confirmed"
+export type CheckedOn = IsoDate | "not confirmed";
+
+// A price only exists once Kwame has confirmed it: the number and the date
+// come together. Until then there is no number at all, so an old price can't
+// go live because someone changed only the date
+export type Confirmation<Price> =
+  | { readonly cedis: Price; readonly checkedOn: IsoDate }
+  | { readonly cedis?: never; readonly checkedOn: "not confirmed" };
+
 // The three ways a job can be priced. "kind" says which one this is
 export type Pricing =
-  | {
-      readonly kind: "fixed";
-      readonly cedis: number;
-      readonly checkedOn: IsoDate;
-    }
-  | {
-      readonly kind: "dependsOnBike";
-      readonly cedis: Readonly<Record<BikeType, number>>;
-      readonly checkedOn: IsoDate;
-    }
+  | ({ readonly kind: "fixed" } & Confirmation<number>)
+  | ({ readonly kind: "dependsOnBike" } & Confirmation<
+      Readonly<Record<BikeType, number>>
+    >)
   | {
       readonly kind: "afterInspection";
       // never: no price or date can be attached, even through a variable

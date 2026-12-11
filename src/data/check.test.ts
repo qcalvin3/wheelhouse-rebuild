@@ -19,18 +19,18 @@ describe("checkData", () => {
       },
     } as const;
     expect(checkData(broken, settings, TODAY)).toEqual([
-      "tune-up: explanation is empty or a placeholder",
-      "tune-up: explanation is under 40 characters",
-      "tune-up: every price must be a whole number above 0",
-      "tune-up: checkedOn 2026-02-30 is not a real past date",
+      'Service "tune-up" explanation still has placeholder text: "..."',
+      'Service "tune-up" explanation is shorter than 40 characters',
+      'Service "tune-up" price must be a whole number above 0: 59.5',
+      'Service "tune-up" checkedOn is not a real date: "2026-02-30"',
     ]);
   });
 
   it("checks the shop settings", () => {
     const broken = { ...settings, openDays: [], opens: "18:00" } as const;
     expect(checkData(services, broken, TODAY)).toEqual([
-      "settings: the shop must be open at least one day",
-      "settings: opens must be earlier than closes",
+      "Settings: openDays has no days",
+      "Settings: opens must be earlier than closes",
     ]);
   });
 });

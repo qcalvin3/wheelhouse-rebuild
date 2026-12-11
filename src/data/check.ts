@@ -64,16 +64,17 @@ function checkPricing(
 ): void {
   switch (pricing.kind) {
     case "fixed":
+      // An unconfirmed price has no number or date to check
+      if (pricing.checkedOn === "not confirmed") return;
       if (!isWholePositive(pricing.cedis)) {
         problems.push(
           `${where} price must be a whole number above 0: ${pricing.cedis}`
         );
       }
-      if (pricing.checkedOn !== "not confirmed") {
-        checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
-      }
+      checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
       return;
     case "dependsOnBike":
+      if (pricing.checkedOn === "not confirmed") return;
       for (const [bike, cedis] of Object.entries(pricing.cedis)) {
         if (!isWholePositive(cedis)) {
           problems.push(
@@ -81,9 +82,7 @@ function checkPricing(
           );
         }
       }
-      if (pricing.checkedOn !== "not confirmed") {
-        checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
-      }
+      checkDate(`${where} checkedOn`, pricing.checkedOn, today, problems);
       return;
     case "afterInspection":
       return;

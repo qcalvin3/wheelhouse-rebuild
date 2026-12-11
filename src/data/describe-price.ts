@@ -1,6 +1,7 @@
 // Turns a service's pricing into the words a customer reads. Anything that
 // shows a price (the cards, and the request form or email if they show one)
 // should use this, so they can never disagree.
+import { BIKE_TYPES } from "./types";
 import type {
   BikeType,
   CheckedOn,
@@ -15,8 +16,9 @@ export const AFTER_INSPECTION_TEXT =
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// True when a price hasn't been confirmed, or was confirmed more than
-// priceStaleAfterDays ago. Either way the page shows STALE_TEXT instead
+// True when a price hasn't been confirmed, was confirmed more than
+// priceStaleAfterDays ago, or has a date that can't be read. Either way the
+// page shows STALE_TEXT instead
 export function isStale(
   checkedOn: CheckedOn,
   today: IsoDate,
@@ -26,7 +28,9 @@ export function isStale(
     return true;
   }
   const days = (Date.parse(today) - Date.parse(checkedOn)) / DAY_MS;
-  return days > settings.priceStaleAfterDays;
+  // An unreadable date gives NaN, and NaN > 60 is false, which would count
+  // as fresh. So NaN counts as stale
+  return Number.isNaN(days) || days > settings.priceStaleAfterDays;
 }
 
 // bikeType is only used by dependsOnBike: without it both prices are listed
@@ -41,14 +45,25 @@ export function describePrice(
   const pricing = service.pricing;
   switch (pricing.kind) {
     case "fixed":
-      return isStale(pricing.checkedOn, today, settings)
-        ? STALE_TEXT
-        : `GH₵ ${pricing.cedis}`;
-    case "dependsOnBike":
-      if (isStale(pricing.checkedOn, today, settings)) return STALE_TEXT;
+      if (
+        pricing.checkedOn === "not confirmed" ||
+        isStale(pricing.checkedOn, today, settings)
+      ) {
+        return STALE_TEXT;
+      }
+      return `GH₵ ${pricing.cedis}`;
+    case "dependsOnBike": {
+      if (
+        pricing.checkedOn === "not confirmed" ||
+        isStale(pricing.checkedOn, today, settings)
+      ) {
+        return STALE_TEXT;
+      }
+      const cedis = pricing.cedis;
       return bikeType
-        ? `GH₵ ${pricing.cedis[bikeType]} (${bikeType} bike)`
-        : `GH₵ ${pricing.cedis.standard} standard · GH₵ ${pricing.cedis.mountain} mountain`;
+        ? `GH₵ ${cedis[bikeType]} (${bikeType} bike)`
+        : BIKE_TYPES.map((type) => `GH₵ ${cedis[type]} ${type}`).join(" · ");
+    }
     case "afterInspection":
       return AFTER_INSPECTION_TEXT;
     default: {

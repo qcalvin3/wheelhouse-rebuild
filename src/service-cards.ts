@@ -8,7 +8,8 @@ import {
   STALE_TEXT,
   AFTER_INSPECTION_TEXT,
 } from "./data/describe-price";
-import type { BikeType, IsoDate, Service } from "./data/types";
+import { BIKE_TYPES } from "./data/types";
+import type { IsoDate, Service } from "./data/types";
 import { getElement } from "./form-elements";
 
 const isIsoDate = (value: string): value is IsoDate =>
@@ -22,8 +23,6 @@ const todayInGhana = (): IsoDate => {
   }
   return today;
 };
-
-const BIKE_TYPES: readonly BikeType[] = ["standard", "mountain"];
 
 // The words that stand in for a price are shown plainly, not as a price
 const isNote = (text: string): boolean =>

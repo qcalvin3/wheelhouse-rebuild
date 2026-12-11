@@ -1,8 +1,10 @@
 // Wheelhouse's services, stock and shop settings: the one place prices live.
 // A price change is an edit here and a new checkedOn date; nothing on the page repeats it.
-// Every price below was copied from the old site, which the brief says shows prices
-// Kwame no longer charges, so each is "not confirmed" and the page shows "Ask Kwame
-// for today's price" instead. When he confirms one, set its cedis and the date.
+// The old site's prices are wrong (the brief says Kwame no longer charges them),
+// so no price is confirmed yet: each priced job is "not confirmed", has no number,
+// and the page shows "Ask Kwame for today's price". When he confirms a price, add
+// cedis and the date together. For asking him, the old site said: tyre and tube
+// from 60, tune-up from 80, brakes from 120, gears from 150, rebuild from 350.
 import type { ServiceTable, ShopSettings, StockItem } from "./types";
 
 import tyrePhoto from "../../images/tyre.webp";
@@ -26,7 +28,7 @@ export const services: ServiceTable = {
       width: 373,
       height: 249,
     },
-    pricing: { kind: "fixed", cedis: 60, checkedOn: "not confirmed" },
+    pricing: { kind: "fixed", checkedOn: "not confirmed" },
   },
   "tune-up": {
     id: "tune-up",
@@ -41,7 +43,7 @@ export const services: ServiceTable = {
       width: 656,
       height: 437,
     },
-    pricing: { kind: "fixed", cedis: 80, checkedOn: "not confirmed" },
+    pricing: { kind: "fixed", checkedOn: "not confirmed" },
   },
   "brake-overhaul": {
     id: "brake-overhaul",
@@ -56,12 +58,7 @@ export const services: ServiceTable = {
       width: 720,
       height: 480,
     },
-    pricing: {
-      kind: "dependsOnBike",
-      // mountain: placeholder until Kwame confirms the price
-      cedis: { standard: 120, mountain: 150 },
-      checkedOn: "not confirmed",
-    },
+    pricing: { kind: "dependsOnBike", checkedOn: "not confirmed" },
   },
   "gear-system": {
     id: "gear-system",
@@ -76,12 +73,7 @@ export const services: ServiceTable = {
       width: 620,
       height: 413,
     },
-    pricing: {
-      kind: "dependsOnBike",
-      // mountain: placeholder until Kwame confirms the price
-      cedis: { standard: 150, mountain: 180 },
-      checkedOn: "not confirmed",
-    },
+    pricing: { kind: "dependsOnBike", checkedOn: "not confirmed" },
   },
   "full-rebuild": {
     id: "full-rebuild",

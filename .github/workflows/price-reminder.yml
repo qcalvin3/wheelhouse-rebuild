@@ -36,10 +36,10 @@ jobs:
       # Vite bundles the script with the service data, turning the photo
       # imports into plain file names that Node can run
       - name: Build the reminder script
-        run: npx vite build --ssr scripts/price-reminder.ts --outDir reminder-build --emptyOutDir
+        run: npx vite build --ssr scripts/price-reminder.ts --outDir scripts-build --emptyOutDir
 
       - name: List prices that are due
-        run: node reminder-build/price-reminder.js > reminder.md
+        run: node scripts-build/price-reminder.js > reminder.md
 
       - name: Open an issue, unless one is already open
         env:

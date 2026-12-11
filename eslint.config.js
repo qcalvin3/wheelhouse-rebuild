@@ -5,7 +5,7 @@ import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 export default [
   {
-    ignores: ["dist/**", "node_modules/**", "reminder-build/**"],
+    ignores: ["dist/**", "node_modules/**", "scripts-build/**"],
   },
   js.configs.recommended,
   // TypeScript rules only for .ts files; plain .js keeps the rules above

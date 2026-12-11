@@ -4,8 +4,8 @@ node_modules/
 # Production build output (regenerate via npm run build)
 dist/
 
-# The price reminder, built only inside its GitHub Actions run
-reminder-build/
+# The scripts in scripts/, built only inside their GitHub Actions runs
+scripts-build/
 
 # Logs and OS/editor clutter
 *.log

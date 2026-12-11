@@ -5,22 +5,9 @@
 // Prints nothing when every price is fine, so no issue is opened.
 import { services, settings } from "../src/data/services";
 import { isStale } from "../src/data/describe-price";
-import type { IsoDate } from "../src/data/types";
+import { DAY_MS, isoDay } from "./dates";
 
 const REMIND_DAYS = 14;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const isIsoDate = (value: string): value is IsoDate =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value);
-
-// A moment in time as a UTC calendar date, which is Ghana's date too
-const isoDay = (time: number): IsoDate => {
-  const day = new Date(time).toISOString().slice(0, 10);
-  if (!isIsoDate(day)) {
-    throw new Error(`Unexpected date format: ${day}`);
-  }
-  return day;
-};
 
 const today = isoDay(Date.now());
 const inTwoWeeks = isoDay(Date.now() + REMIND_DAYS * DAY_MS);
@@ -36,9 +23,15 @@ const due = Object.values(services).flatMap((service) => {
   if (pricing.checkedOn === "not confirmed") {
     return [`- **${service.name}**: not confirmed yet, so its price is hidden`];
   }
+  const confirmed = Date.parse(pricing.checkedOn);
+  if (Number.isNaN(confirmed)) {
+    return [
+      `- **${service.name}**: the date "${pricing.checkedOn}" can't be read, so its price is hidden`,
+    ];
+  }
   // The first day the card shows "Ask Kwame for today's price"
   const hiddenFrom = isoDay(
-    Date.parse(pricing.checkedOn) + (settings.priceStaleAfterDays + 1) * DAY_MS
+    confirmed + (settings.priceStaleAfterDays + 1) * DAY_MS
   );
   const when = isStale(pricing.checkedOn, today, settings)
     ? `hidden since ${hiddenFrom}`

@@ -34,7 +34,7 @@ const makeCard = (service: Service, today: IsoDate): HTMLLIElement => {
   if (service.pricing.kind === "afterInspection") {
     const link = document.createElement("a");
     link.href = "#request";
-    link.dataset.service = service.name;
+    link.dataset.service = service.id;
     link.textContent = "Ask for a quote";
     const action = document.createElement("p");
     action.className = "price-action";

@@ -17,6 +17,7 @@ import {
   whatsAppButton,
 } from "./form-elements";
 import { currentReference } from "./reference";
+import { serviceNameFor } from "./service-options";
 import { fillFromSaved } from "./returning-customers";
 
 const WHATSAPP_NUMBER = "233244000001";
@@ -46,7 +47,7 @@ export const buildSummary = (): string => {
     "Hi Kwame, I'd like to request a repair.",
     `Name: ${formValue("name").trim()}`,
     `Phone: ${formValue("phone").trim()}`,
-    `Service: ${formValue("service")}`,
+    `Service: ${serviceNameFor(formValue("service"))}`,
     `Problem: ${formValue("message").trim()}`,
     `Reference: ${currentReference()}`,
   ];

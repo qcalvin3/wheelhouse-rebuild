@@ -15,6 +15,7 @@ import {
 } from "./form-messages";
 import { newReference } from "./reference";
 import { saveCustomer } from "./returning-customers";
+import { serviceNameFor } from "./service-options";
 
 // Give up on Web3Forms after this long
 const TIMEOUT_MS = 15_000;
@@ -55,18 +56,21 @@ const sendRequest = async (): Promise<void> => {
   const reference = newReference();
   const name = formValue("name").trim();
   const phone = formValue("phone").trim();
+  // Kwame reads the service's name; the dropdown's value is its id
+  const service = serviceNameFor(formValue("service"));
   const data: Record<string, FormDataEntryValue> = {
     reference,
     ...Object.fromEntries(new FormData(requestForm)),
     name,
     phone,
+    service,
     message: formValue("message").trim(),
     subject: `New repair request ${reference} from ${name}`,
   };
   // What the "Sent" view will show, read before the form is cleared
   const request: SentRequest = {
     reference,
-    service: formValue("service"),
+    service,
     reply: formValue("reply"),
     dropoff: formValue("dropoff"),
   };

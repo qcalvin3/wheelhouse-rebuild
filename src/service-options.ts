@@ -7,7 +7,10 @@ import { fields } from "./form-elements";
 
 const SOMETHING_ELSE: ServiceChoice = "something-else";
 
-const isServiceId = (value: string): value is ServiceId => value in services;
+// hasOwn, not "in": "in" also finds names every object inherits, such as
+// "constructor", and the predicate would then promise a ServiceId wrongly
+const isServiceId = (value: string): value is ServiceId =>
+  Object.hasOwn(services, value);
 
 // The words for a dropdown value: a service's name, "Something else", or ""
 // when nothing was chosen

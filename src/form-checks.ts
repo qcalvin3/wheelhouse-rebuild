@@ -11,7 +11,8 @@ const GHANA_PHONE = /^(?:0|\+?233)\d{9}$/;
 const MESSAGE_MIN = 14;
 
 // True for the ids the form checks, so the switch below can cover every one
-const isFieldId = (id: string): id is FieldId => id in fields;
+// hasOwn, not "in", so inherited names such as "constructor" don't count
+const isFieldId = (id: string): id is FieldId => Object.hasOwn(fields, id);
 
 // The message for one field, or "" if it's fine.
 // trim() only removes spaces at the start and end. A message of only spaces

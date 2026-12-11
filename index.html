@@ -46,8 +46,8 @@
             are done the same day.
           </p>
 
-          <p class="hours">
-            <strong>Open Monday to Saturday, 8am to 5:30pm</strong>
+          <p class="hours" data-needs-js hidden>
+            <strong>Open <span data-opening-hours></span></strong>
           </p>
 
           <div class="actions">
@@ -141,9 +141,9 @@
             <li>You approve. Nothing happens without your go-ahead.</li>
             <li>We fix it, and let you know when it is ready to collect.</li>
           </ol>
-          <p class="note">
+          <p class="note" data-needs-js hidden>
             Bigger repairs that need the bike overnight have a storage fee of
-            GH₵ 10 per day.
+            <span data-storage-fee></span> per day.
           </p>
         </div>
       </section>
@@ -207,15 +207,10 @@
             </p>
           </div>
 
-          <div>
+          <div data-needs-js hidden>
             <h3>Also in stock</h3>
-            <ul class="ticks">
-              <li>Lights</li>
-              <li>Helmets</li>
-              <li>Locks</li>
-              <li>Pumps</li>
-              <li>Basic spare parts</li>
-            </ul>
+            <!-- Drawn by src/shop-facts.ts from src/data/services.ts -->
+            <ul class="ticks" id="stock-list"></ul>
             <p class="note">
               If we do not have what you need, we can usually get it within a
               few days.
@@ -338,7 +333,7 @@
               >
             </p>
           </address>
-          <p class="hours">
+          <p class="hours" data-needs-js hidden>
             <svg
               class="icon"
               viewBox="0 0 24 24"
@@ -348,7 +343,9 @@
               <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
               <path d="M12 7v5l3 3" />
             </svg>
-            <span><strong>Open Monday to Saturday, 8am to 5:30pm</strong></span>
+            <span
+              ><strong>Open <span data-opening-hours></span></strong
+            ></span>
           </p>
         </div>
       </section>
@@ -422,9 +419,9 @@
             >
               <div class="form-intro">
                 <h3 id="request-form-title">Send a repair request</h3>
-                <p class="note">
-                  Kwame replies during opening hours, Monday to Saturday, 8am to
-                  5:30pm.
+                <p class="note" data-needs-js hidden>
+                  Kwame replies during opening hours,
+                  <span data-opening-hours></span>.
                 </p>
               </div>
 
@@ -634,7 +631,7 @@
                 </div>
               </dl>
               <p class="note">
-                Opening hours: Monday to Saturday, 8am to 5:30pm.
+                Opening hours: <span data-opening-hours></span>.
               </p>
               <button type="button" class="btn btn-secondary" id="send-another">
                 Send another request
@@ -659,8 +656,8 @@
           Area, Kumasi
         </p>
         <p>
-          <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> · Monday to
-          Saturday, 8am to 5:30pm
+          <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a
+          ><span data-needs-js hidden> · <span data-opening-hours></span></span>
         </p>
         <p>&copy; 2026 Wheelhouse Bike Repair</p>
       </div>

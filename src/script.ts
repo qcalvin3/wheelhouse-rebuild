@@ -11,10 +11,12 @@ import { setUpReturningCustomers } from "./returning-customers";
 import { setUpSending } from "./form-send";
 import { drawServiceOptions } from "./service-options";
 import { drawRepairs } from "./repairs";
+import { fillShopFacts } from "./shop-facts";
 
 drawServiceCards();
 drawServiceOptions();
 drawRepairs();
+fillShopFacts();
 setUpSiteNav();
 setUpChecks();
 setUpMessages();

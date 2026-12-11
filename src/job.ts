@@ -3,17 +3,8 @@
 // the customer picked, and what Kwame's email says about it.
 import { describePrice } from "./data/describe-price";
 import { services, settings } from "./data/services";
-import {
-  BIKE_TYPES,
-  type BikeType,
-  type IsoDate,
-  type ServiceId,
-} from "./data/types";
-
-// hasOwn, not "in": "in" also finds names every object inherits, like
-// "constructor", and this predicate must only say yes to real ids
-export const isServiceId = (value: string): value is ServiceId =>
-  Object.hasOwn(services, value);
+import { BIKE_TYPES, type BikeType, type IsoDate } from "./data/types";
+import { isServiceId, SOMETHING_ELSE } from "./service-choice";
 
 // A dropdown value is text; this says which bike type it is, if any
 export const toBikeType = (value: string): BikeType | undefined =>
@@ -45,7 +36,7 @@ export const jobFor = (
   today: IsoDate
 ): Job | null => {
   if (!isServiceId(choice)) {
-    return choice === "something-else" ? { kind: "somethingElse" } : null;
+    return choice === SOMETHING_ELSE ? { kind: "somethingElse" } : null;
   }
   const service = services[choice];
   const { kind } = service.pricing;

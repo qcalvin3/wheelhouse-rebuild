@@ -522,6 +522,29 @@
                 </div>
               </div>
 
+              <!-- Improvement C: the kind of bike for jobs priced by bike, and
+                   the chosen service's price. Filled in by src/price-line.ts -->
+              <div class="field" id="bike-field" hidden>
+                <label for="bike">What kind of bike?</label>
+                <p class="note" id="bike-hint">
+                  Standard means road, hybrid, BMX or kids' bikes.
+                </p>
+                <select
+                  id="bike"
+                  aria-describedby="bike-hint bike-error"
+                  disabled
+                ></select>
+                <p class="field-error" id="bike-error"></p>
+              </div>
+
+              <p
+                class="note"
+                id="price-line"
+                aria-live="polite"
+                data-needs-js
+                hidden
+              ></p>
+
               <div class="field">
                 <label for="message">What's wrong with the bike?</label>
                 <p class="note" id="message-hint">

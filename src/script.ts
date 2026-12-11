@@ -12,11 +12,13 @@ import { setUpSending } from "./form-send";
 import { drawServiceOptions } from "./service-options";
 import { drawRepairs } from "./repairs";
 import { fillShopFacts } from "./shop-facts";
+import { setUpPriceLine } from "./price-line";
 
 drawServiceCards();
 drawServiceOptions();
 drawRepairs();
 fillShopFacts();
+setUpPriceLine();
 setUpSiteNav();
 setUpChecks();
 setUpMessages();

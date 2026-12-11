@@ -19,6 +19,7 @@ export const FIELD_NAMES = [
   "name",
   "phone",
   "service",
+  "bike",
   "message",
   "dropoff",
 ] as const;
@@ -34,6 +35,7 @@ export const fields = {
   name: find("#name", HTMLInputElement),
   phone: find("#phone", HTMLInputElement),
   service: find("#service", HTMLSelectElement),
+  bike: find("#bike", HTMLSelectElement),
   message: find("#message", HTMLTextAreaElement),
   dropoff: find("#dropoff", HTMLInputElement),
 } satisfies Record<FieldName, HTMLElement>;
@@ -43,6 +45,7 @@ export const errorLines = {
   name: find("#name-error", HTMLElement),
   phone: find("#phone-error", HTMLElement),
   service: find("#service-error", HTMLElement),
+  bike: find("#bike-error", HTMLElement),
   message: find("#message-error", HTMLElement),
   dropoff: find("#dropoff-error", HTMLElement),
 } satisfies Record<FieldName, HTMLElement>;
@@ -53,6 +56,10 @@ export const formValue = (name: string): string => {
   const value = new FormData(requestForm).get(name);
   return typeof value === "string" ? value : "";
 };
+
+// Improvement C: the bike-type field's wrapper and the price line
+export const bikeField = find("#bike-field", HTMLElement);
+export const priceLine = find("#price-line", HTMLElement);
 
 // Sending and the messages around it
 export const sendButton = find(

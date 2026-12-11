@@ -412,6 +412,10 @@ a:hover {
   object-fit: cover; /* crop, never squash */
 }
 
+.price-action {
+  margin: var(--space-2) 0 0;
+}
+
 .price {
   margin-top: auto; /* keeps prices lined up at the bottom of each card */
   margin-bottom: 0;

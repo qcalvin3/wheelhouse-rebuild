@@ -13,6 +13,8 @@ import {
   showSent,
   type SentRequest,
 } from "./form-messages";
+import { jobDetails } from "./job";
+import { pickedJob } from "./price-line";
 import { newReference } from "./reference";
 import { saveCustomer } from "./returning-customers";
 import { serviceNameFor } from "./service-options";
@@ -58,6 +60,8 @@ const sendRequest = async (): Promise<void> => {
   const phone = formValue("phone").trim();
   // Kwame reads the service's name; the dropdown's value is its id
   const service = serviceNameFor(formValue("service"));
+  // Improvement C: the bike and the price the customer was shown
+  const details = jobDetails(pickedJob());
   const data: Record<string, FormDataEntryValue> = {
     reference,
     ...Object.fromEntries(new FormData(requestForm)),
@@ -66,11 +70,13 @@ const sendRequest = async (): Promise<void> => {
     service,
     message: formValue("message").trim(),
     subject: `New repair request ${reference} from ${name}`,
+    ...Object.fromEntries(details.map(({ key, value }) => [key, value])),
   };
   // What the "Sent" view will show, read before the form is cleared
   const request: SentRequest = {
     reference,
     service,
+    details,
     reply: formValue("reply"),
     dropoff: formValue("dropoff"),
   };

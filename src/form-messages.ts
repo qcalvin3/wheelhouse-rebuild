@@ -14,8 +14,14 @@ import {
   sentService,
   sentTitle,
   sentView,
+  sentBike,
+  sentBikeRow,
+  sentPrice,
+  sentPriceRow,
   whatsAppButton,
 } from "./form-elements";
+import { jobDetails, type JobDetail } from "./job";
+import { pickedJob } from "./price-line";
 import { currentReference } from "./reference";
 import { serviceNameFor } from "./service-options";
 import { fillFromSaved } from "./returning-customers";
@@ -37,6 +43,7 @@ const isReply = (value: string): value is Reply =>
 export type SentRequest = {
   readonly reference: string;
   readonly service: string;
+  readonly details: readonly JobDetail[]; // the bike and price shown, if any
   readonly reply: string;
   readonly dropoff: string;
 };
@@ -48,6 +55,8 @@ export const buildSummary = (): string => {
     `Name: ${formValue("name").trim()}`,
     `Phone: ${formValue("phone").trim()}`,
     `Service: ${serviceNameFor(formValue("service"))}`,
+    // Improvement C: the bike and the price the customer was shown
+    ...jobDetails(pickedJob()).map(({ label, value }) => `${label}: ${value}`),
     `Problem: ${formValue("message").trim()}`,
     `Reference: ${currentReference()}`,
   ];
@@ -118,6 +127,13 @@ export const showFailed = (): void => {
 export const showSent = (request: SentRequest): void => {
   sentReference.textContent = request.reference;
   sentService.textContent = request.service;
+  // Improvement C: a row is only shown when the request has that detail
+  const detail = (key: JobDetail["key"]): string =>
+    request.details.find((item) => item.key === key)?.value ?? "";
+  sentBike.textContent = detail("bike");
+  sentBikeRow.hidden = !detail("bike");
+  sentPrice.textContent = detail("price");
+  sentPriceRow.hidden = !detail("price");
   sentReply.textContent = isReply(request.reply)
     ? REPLY_LABELS[request.reply]
     : request.reply;

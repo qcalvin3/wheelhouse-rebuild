@@ -96,12 +96,29 @@ These are known and accepted for now, not missed:
 
 ### 4.2 Emmanuel: the price follows the request
 
-Added in Emmanuel's pull request.
+**What it does.** When a customer picks a service in the request form, the form shows its price in the same words as its card. For brakes and gears it first asks "What kind of bike?", then shows that bike's price, and the form won't send until a bike is chosen. The bike and the price the customer saw then go into Kwame's email (`bike` and `price shown`), the WhatsApp fallback and the "Sent" summary. While a price is unconfirmed, out of date or the data has a problem, every one of those says "Ask Kwame for today's price", exactly like the card.
+
+**Why the old page could not do this.** The prices were text typed into the cards, so the form had no way to know what a service cost. Showing it in the form would have meant typing every price a second time, and two copies drift apart, which is the brief's problem all over again. Now one function, `describePrice`, turns the data into words for both the cards and the form.
+
+**How it is described, and what each decision prevents.**
+
+- **The request is a union (`Job` in `src/job.ts`).** A brake or gear job must name the bike, and no other job can carry one. Without it, a brake request could reach Kwame with no bike, and he couldn't tell which of two prices the customer saw.
+- **An after-inspection job can only hold the card's own sentence** (`typeof AFTER_INSPECTION_TEXT`), so a number can't sneak onto a job Kwame can't price yet.
+- **The form uses the cards' rule for bad data** (`priceWords`): if `checkData` finds a problem, no number is shown anywhere, so the page can't give two answers.
+- **A `never` check in `jobDetails`** means a new kind of job can't reach the email unhandled, and `job.test.ts` lists jobs that must never compile, so loosening the type fails the type check.
+
+We were permissive in one place: the price on a fixed or bike-dependent job is plain text. It always comes from `describePrice`, and a stricter type would mean changing that shared function's return type for no change in what customers see.
+
+**What it is worth to Kwame.**
+
+- **He knows what the customer expects before the bike arrives.** If a price has changed, or the customer was told to ask, he can call ahead instead of surprising them at the counter.
+- **Customers know before booking** whether a job has a price up front, which is what Kwame asked for: "I would rather be honest about it up front."
+- **No back-and-forth about the bike.** The request already says whether it's a standard or a mountain bike, so he knows which price applies.
 
 ## 5. Bringing the existing code over
 
 - **Every script is now TypeScript.** The old 511-line `script.js` is split into modules of under 200 lines each in `src/`, one per part of the page, and `allowJs` is switched off, so nothing untyped is left.
 - **The hand-written copies are gone.** The service cards, the service dropdown, the repairs section, the opening hours, the storage fee and the stock list are all built from the data. Nothing on the page repeats a price.
-- **The build checks the types and the data.** `npm run build` runs `tsc --noEmit` before `vite build`, because Vite removes types without checking them, and CI also runs the data check described in section 2. ESLint uses `typescript-eslint` for `.ts` files, and CI runs formatting, linting and the build on every pull request.
+- **The build checks the types and the data.** `npm run build` runs `tsc --noEmit` before `vite build`, because Vite removes types without checking them, and CI also runs the data check described in section 2. ESLint uses `typescript-eslint`'s strict rules for `.ts` files, and CI runs formatting, linting, the unit tests (Vitest) and the build on every pull request.
 - **The live site is deployed from the build.** GitHub Pages used to serve the repository's files as they were. Browsers cannot run `.ts` files, so a workflow now builds the site and publishes the `dist/` folder from `main`.
-- **The EE04 review points are done.** The message box now needs at least 14 characters, form fields show focus by deepening their own border instead of adding a ring, the menu marks the section on screen with `aria-current`, the drop-off day is a list of open days, and the script is split into modules. The 200-line limit was for scripts; `css/styles.css` is still one stylesheet, organised by section.
+- **The EE04 review points are done.** The message box now needs at least 14 characters, form fields show focus by deepening their own border instead of adding a ring, the menu marks the section on screen with `aria-current`, the drop-off day is a list of open days, so a Sunday can't be picked, the reference number ends in a short random code so two requests in the same minute can't share one, and the script is split into modules. The 200-line limit was for scripts; `css/styles.css` is still one stylesheet, organised by section.

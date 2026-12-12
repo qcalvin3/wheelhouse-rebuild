@@ -5,9 +5,24 @@ import { checkForm } from "./form-checks";
 import { hideFailure, setSending, showSent, showFailed } from "./form-messages";
 import { saveCustomer } from "./returning-customers";
 import { serviceNameFor } from "./service-options";
+import { jobDetails } from "./job";
+import { pickedJob } from "./price-line";
 
-// A reference the customer can quote at the workshop: WH-051226-1432 is
-// 5 Dec 2026 at 14:32. UTC is Ghana time all year, so no clock-change problem
+// Characters that can't be misread when said aloud or written down:
+// no 0 or O, no 1, I or L
+const CODE_CHARACTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+
+// Three random characters, so two requests in the same minute still get
+// different references (31 × 31 × 31 = 29,791 possible codes a minute).
+// Math.random is enough here: the code only has to differ, not be secret
+const randomCode = (): string =>
+  Array.from({ length: 3 }, () =>
+    CODE_CHARACTERS.charAt(Math.floor(Math.random() * CODE_CHARACTERS.length))
+  ).join("");
+
+// A reference the customer can quote at the workshop: WH-051226-1432-K7P is
+// 5 Dec 2026 at 14:32, plus a random code. UTC is Ghana time all year, so no
+// clock-change problem
 export const makeReference = (now = new Date()): string => {
   const two = (number: number) => String(number).padStart(2, "0");
   const day = two(now.getUTCDate());
@@ -15,7 +30,7 @@ export const makeReference = (now = new Date()): string => {
   const year = two(now.getUTCFullYear() % 100);
   const hours = two(now.getUTCHours());
   const minutes = two(now.getUTCMinutes());
-  return `WH-${day}${month}${year}-${hours}${minutes}`;
+  return `WH-${day}${month}${year}-${hours}${minutes}-${randomCode()}`;
 };
 
 // Web3Forms' reply comes from outside this code, so it starts as unknown and
@@ -45,6 +60,8 @@ const sendRequest = async (): Promise<void> => {
     dropoff: formText(form, "dropoff"),
     reply: formText(form, "reply"),
   };
+  // Improvement C: the bike and the price the customer was shown
+  const details = jobDetails(pickedJob());
   // The reference goes first, so it's the first line of Kwame's email. Every
   // field is sent, including the hidden ones Web3Forms needs (access_key, botcheck)
   const body = {
@@ -52,6 +69,7 @@ const sendRequest = async (): Promise<void> => {
     ...Object.fromEntries(form),
     ...request,
     subject: `New repair request ${state.reference} from ${request.name}`,
+    ...Object.fromEntries(details.map(({ key, value }) => [key, value])),
   };
 
   // AbortSignal.timeout() isn't in older Safari (before iOS 16), so the
@@ -83,7 +101,7 @@ const sendRequest = async (): Promise<void> => {
   if (sent) {
     requestForm.reset();
     sendButton.textContent = "Send request";
-    showSent({ reference: state.reference, ...request });
+    showSent({ reference: state.reference, ...request, details });
     saveCustomer(request);
   } else {
     showFailed();

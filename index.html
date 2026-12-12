@@ -538,6 +538,23 @@
                 </div>
               </div>
 
+              <!-- Improvement C: the kind of bike for jobs priced by bike, and
+                   the chosen service's price. Filled in by src/price-line.ts -->
+              <div class="field" id="bike-field" hidden>
+                <label for="bike">What kind of bike?</label>
+                <p class="note" id="bike-hint">
+                  Standard means road, hybrid, BMX or kids' bikes.
+                </p>
+                <select
+                  id="bike"
+                  aria-describedby="bike-hint bike-error"
+                  disabled
+                ></select>
+                <p class="field-error" id="bike-error"></p>
+              </div>
+
+              <p class="note" id="price-line" aria-live="polite" hidden></p>
+
               <div class="field">
                 <label for="message">What's wrong with the bike?</label>
                 <p class="note" id="message-hint">
@@ -636,6 +653,15 @@
                 <div>
                   <dt>Service</dt>
                   <dd id="sent-service"></dd>
+                </div>
+                <!-- Improvement C: shown only when the request has them -->
+                <div id="sent-bike-row" hidden>
+                  <dt>Bike</dt>
+                  <dd id="sent-bike"></dd>
+                </div>
+                <div id="sent-price-row" hidden>
+                  <dt>Price shown</dt>
+                  <dd id="sent-price"></dd>
                 </div>
                 <div>
                   <dt>Reply by</dt>

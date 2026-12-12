@@ -1,0 +1,58 @@
+name: Price reminder
+
+# Every Monday, opens an issue if any price will stop showing on the site
+# within two weeks, so it can be confirmed with Kwame before customers see
+# "Ask Kwame for today's price". Scheduled runs use the workflow file on the
+# default branch, so this starts once it is merged into develop.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays at 06:17 UTC, which is Ghana time
+  workflow_dispatch: # allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+
+    steps:
+      # The schedule runs from develop, but customers see main's prices
+      - name: Checkout the live site's code
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      # Vite bundles the script with the service data, turning the photo
+      # imports into plain file names that Node can run
+      - name: Build the reminder script
+        run: npx vite build --ssr scripts/price-reminder.ts --outDir scripts-build --emptyOutDir
+
+      - name: List prices that are due
+        run: node scripts-build/price-reminder.js > reminder.md
+
+      - name: Open an issue, unless one is already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Prices to confirm with Kwame
+        run: |
+          if [ ! -s reminder.md ]; then
+            echo "Every price is fine for at least two more weeks."
+            exit 0
+          fi
+          open=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq 'length')
+          if [ "$open" -gt 0 ]; then
+            echo "A reminder issue is already open."
+            exit 0
+          fi
+          gh issue create --title "$TITLE" --body-file reminder.md

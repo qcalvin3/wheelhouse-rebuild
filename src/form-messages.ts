@@ -1,85 +1,77 @@
-// What the customer sees around a send: the summary used for WhatsApp and
-// text messages, the "couldn't send" panel, and the "Sent" confirmation.
+// Telling the customer what happened: the sending state, the failure panel
+// with its WhatsApp fallback, and the "Sent" confirmation
 import {
-  failureBox,
-  fields,
-  formValue,
   requestForm,
-  sendAnotherButton,
+  fields,
+  failureBox,
   sendButton,
-  sentDropoff,
-  sentDropoffRow,
-  sentReference,
-  sentReply,
-  sentService,
-  sentTitle,
-  sentView,
-  sentBike,
-  sentBikeRow,
-  sentPrice,
-  sentPriceRow,
   whatsAppButton,
+  sendingNote,
+  sentView,
+  sentTitle,
+  sendAnotherButton,
+  state,
+  formText,
+  getElement,
 } from "./form-elements";
-import { jobDetails, type JobDetail } from "./job";
-import { pickedJob } from "./price-line";
-import { currentReference } from "./reference";
-import { serviceNameFor } from "./service-options";
 import { fillFromSaved } from "./returning-customers";
+import { serviceNameFor } from "./service-options";
 
 const WHATSAPP_NUMBER = "233244000001";
 
-// The three reply methods the form offers, and how each reads in the summary.
-// Record: a reply method added to the type must get a label here too
+// The reply choices are the radio buttons' values in index.html
 type Reply = "WhatsApp" | "SMS" | "Phone call";
-const REPLY_LABELS: Readonly<Record<Reply, string>> = {
+
+// How each reply method reads in the summary
+const REPLY_LABELS: Record<Reply, string> = {
   WhatsApp: "WhatsApp",
   SMS: "Text message (SMS)",
   "Phone call": "Phone call",
 };
-const isReply = (value: string): value is Reply =>
-  Object.hasOwn(REPLY_LABELS, value);
+const isReply = (value: string): value is Reply => value in REPLY_LABELS;
 
-// What the "Sent" view shows: the request as it was actually sent
-export type SentRequest = {
-  readonly reference: string;
-  readonly service: string;
-  readonly details: readonly JobDetail[]; // the bike and price shown, if any
-  readonly reply: string;
-  readonly dropoff: string;
+// What the "Sent" view shows: what was really sent, not what's in the form now
+export type SentSummary = {
+  reference: string;
+  service: string;
+  reply: string;
+  dropoff: string;
 };
 
 // Everything the customer typed, as one readable message for WhatsApp
 export const buildSummary = (): string => {
+  const data = new FormData(requestForm);
   const lines = [
     "Hi Kwame, I'd like to request a repair.",
-    `Name: ${formValue("name").trim()}`,
-    `Phone: ${formValue("phone").trim()}`,
-    `Service: ${serviceNameFor(formValue("service"))}`,
-    // Improvement C: the bike and the price the customer was shown
-    ...jobDetails(pickedJob()).map(({ label, value }) => `${label}: ${value}`),
-    `Problem: ${formValue("message").trim()}`,
-    `Reference: ${currentReference()}`,
+    `Name: ${formText(data, "name")}`,
+    `Phone: ${formText(data, "phone")}`,
+    `Service: ${serviceNameFor(formText(data, "service"))}`,
+    `Problem: ${formText(data, "message")}`,
+    `Reference: ${state.reference}`,
   ];
-  if (formValue("dropoff")) {
-    lines.push(`Drop-off day: ${formValue("dropoff")}`);
+  const dropoff = formText(data, "dropoff");
+  if (dropoff) {
+    lines.push(`Drop-off day: ${dropoff}`);
   }
-  lines.push(`Please reply: ${formValue("reply")}`);
+  lines.push(`Please reply: ${formText(data, "reply")}`);
   // Leave out details the customer didn't fill in
   return lines.filter((line) => !line.endsWith(": ")).join("\n");
 };
-
-// "2026-12-05" becomes "Saturday 5 December" ("T00:00": the customer's clock)
-const formatDay = (value: string): string =>
-  new Date(`${value}T00:00`).toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
 
 // The WhatsApp message is rebuilt from the form each time, so edits made
 // after a failed send are in it too
 const updateWhatsAppLink = (): void => {
   whatsAppButton.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSummary())}`;
+};
+
+// "2026-12-05" becomes "Saturday 5 December"
+const formatDay = (value: string): string => {
+  const [year = 0, month = 1, day = 1] = value.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 };
 
 // Alert icon: a circle with "!", drawn as shapes and hidden from screen readers
@@ -123,23 +115,29 @@ export const showFailed = (): void => {
   sendButton.focus();
 };
 
+// While sending: spinner + words, button locked, note underneath
+export const setSending = (sending: boolean): void => {
+  state.isSending = sending;
+  sendButton.disabled = sending;
+  sendingNote.hidden = !sending;
+  if (sending) {
+    const spinner = document.createElement("span");
+    spinner.className = "spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    sendButton.replaceChildren(spinner, "Sending your request…");
+  }
+};
+
 // Swap the form for the confirmation view, filled with what was really sent
-export const showSent = (request: SentRequest): void => {
-  sentReference.textContent = request.reference;
-  sentService.textContent = request.service;
-  // Improvement C: a row is only shown when the request has that detail
-  const detail = (key: JobDetail["key"]): string =>
-    request.details.find((item) => item.key === key)?.value ?? "";
-  sentBike.textContent = detail("bike");
-  sentBikeRow.hidden = !detail("bike");
-  sentPrice.textContent = detail("price shown");
-  sentPriceRow.hidden = !detail("price shown");
-  sentReply.textContent = isReply(request.reply)
-    ? REPLY_LABELS[request.reply]
-    : request.reply;
-  sentDropoffRow.hidden = !request.dropoff;
-  if (request.dropoff) {
-    sentDropoff.textContent = formatDay(request.dropoff);
+export const showSent = (sent: SentSummary): void => {
+  getElement("#sent-reference", sentView).textContent = sent.reference;
+  getElement("#sent-service", sentView).textContent = sent.service;
+  getElement("#sent-reply", sentView).textContent = isReply(sent.reply)
+    ? REPLY_LABELS[sent.reply]
+    : sent.reply;
+  getElement<HTMLElement>("#sent-dropoff-row", sentView).hidden = !sent.dropoff;
+  if (sent.dropoff) {
+    getElement("#sent-dropoff", sentView).textContent = formatDay(sent.dropoff);
   }
   requestForm.hidden = true;
   sentView.hidden = false;
@@ -147,20 +145,17 @@ export const showSent = (request: SentRequest): void => {
   sentTitle.focus();
 };
 
-export const setUpMessages = (): void => {
-  // While the WhatsApp fallback is showing, keep its message up to date
-  requestForm.addEventListener("input", () => {
-    if (!whatsAppButton.hidden) {
-      updateWhatsAppLink();
-    }
-  });
+requestForm.addEventListener("input", () => {
+  if (!whatsAppButton.hidden) {
+    updateWhatsAppLink();
+  }
+});
 
-  // "Send another request": back to an empty form, starting at the first field
-  sendAnotherButton.addEventListener("click", () => {
-    sentView.hidden = true;
-    requestForm.hidden = false;
-    // A returning customer starts at Service; a new one at their name
-    const returning = fillFromSaved();
-    (returning ? fields.service : fields.name).focus();
-  });
-};
+// "Send another request": back to an empty form, starting at the first field
+sendAnotherButton.addEventListener("click", () => {
+  sentView.hidden = true;
+  requestForm.hidden = false;
+  // A returning customer starts at Service; a new one at their name
+  const returning = fillFromSaved();
+  (returning ? fields.service : fields.name).focus();
+});

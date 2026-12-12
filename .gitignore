@@ -4,6 +4,9 @@ node_modules/
 # Production build output (regenerate via npm run build)
 dist/
 
+# The scripts in scripts/, built only inside their GitHub Actions runs
+scripts-build/
+
 # Logs and OS/editor clutter
 *.log
 npm-debug.log*

@@ -1,16 +1,19 @@
 import js from "@eslint/js";
 import globals from "globals";
-import eslintConfigPrettier from "eslint-config-prettier/flat";
-import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
+import eslintConfigPrettier from "eslint-config-prettier/flat";
 
-export default defineConfig([
+export default [
   {
-    ignores: ["dist/**", "node_modules/**"],
+    ignores: ["dist/**", "node_modules/**", "scripts-build/**"],
   },
   js.configs.recommended,
+  // TypeScript rules only for .ts files; plain .js keeps the rules above
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ["**/*.ts"],
+  })),
   {
-    // Browser code, JavaScript or TypeScript: the same house rules for both
     files: ["src/**/*.{js,ts}"],
     languageOptions: {
       ecmaVersion: "latest",
@@ -26,15 +29,23 @@ export default defineConfig([
     },
   },
   {
-    // TypeScript only: typescript-eslint's strict set, which also refuses
-    // `any` and `!` unless a disable comment explains why
-    files: ["src/**/*.ts"],
-    extends: [tseslint.configs.strict],
+    // In .ts files the TypeScript-aware version replaces no-unused-vars
+    files: ["**/*.ts"],
     rules: {
+      "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_" },
       ],
+    },
+  },
+  {
+    // Scripts run by GitHub Actions with Node, where printing is the output
+    files: ["scripts/**/*.ts"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: globals.node,
     },
   },
   {
@@ -46,4 +57,4 @@ export default defineConfig([
     },
   },
   eslintConfigPrettier,
-]);
+];

@@ -265,6 +265,15 @@ a:hover {
   background: var(--color-primary-soft);
 }
 
+/* The section on screen (set by nav-highlight.ts): a thick underline as well
+   as the colour, so it is never shown by colour alone */
+.site-nav ul a[aria-current="true"] {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
 /* ---------- 5. Hero: what, where, hours, call (blocks 2 and 3) ---------- */
 /* Photo behind the text. On phones a dark layer covers the whole photo;
    on laptops it fades out on the right so the photo shows, while the text
@@ -381,6 +390,10 @@ a:hover {
 }
 
 /* Services and prices (block 5) */
+/* "Prices last updated on …" under the cards */
+.service-list + .note {
+  margin: var(--space-3) 0 0;
+}
 .service-list {
   display: grid;
   gap: var(--space-3);
@@ -412,15 +425,27 @@ a:hover {
   object-fit: cover; /* crop, never squash */
 }
 
-.price-action {
-  margin: var(--space-2) 0 0;
-}
-
 .price {
   margin-top: auto; /* keeps prices lined up at the bottom of each card */
   margin-bottom: 0;
   color: var(--color-primary);
   font-size: var(--font-size-lead);
+  font-weight: 700;
+}
+
+.price-line {
+  display: block; /* each bike type's price on its own line */
+}
+
+/* "Kwame prices this…" and "Ask Kwame for today's price": words, not a price */
+.price-note {
+  color: var(--color-muted);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+}
+
+.quote-line {
+  margin: var(--space-2) 0 0;
   font-weight: 700;
 }
 
@@ -624,6 +649,19 @@ address p,
   #request .message-form select {
     appearance: auto;
   }
+}
+
+/* Fields show focus by deepening their own border to 3px blue (the 2px
+   border plus a 1px inset shadow, so nothing moves) instead of adding a ring,
+   which browsers also show on mouse clicks. The transparent outline only
+   appears in Windows high-contrast mode, which hides shadows. Placed before
+   the error rule, so a wrong field keeps its red border */
+#request .message-form input:not([type="radio"]):focus-visible,
+#request .message-form select:focus-visible,
+#request .message-form textarea:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  outline: 2px solid transparent;
 }
 
 /* A wrong field gets a thicker red border, plus the error text and "!" below

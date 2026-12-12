@@ -1,36 +1,39 @@
-// Returning customers (Calvin's EE04 improvement). After a CONFIRMED send,
-// the customer's name and phone are kept on their own device (localStorage),
-// so a repeat request starts filled in. Nothing else is saved: not the
-// problem, the service or the day.
-import {
-  clearDetailsButton,
-  fields,
-  returningName,
-  returningNote,
-} from "./form-elements";
+// Remembering returning customers: after a CONFIRMED send, the customer's name
+// and phone are kept on their own device (localStorage), so a repeat request
+// starts filled in. Nothing else is saved: not the problem, the service or the day.
+import { requestForm, fields, getElement } from "./form-elements";
+
+type SavedCustomer = { name: string; phone: string };
 
 const STORAGE_KEY = "wheelhouse-customer";
+const returningNote = getElement<HTMLElement>("#returning-note", requestForm);
+const returningName = getElement<HTMLElement>("#returning-name", requestForm);
+const clearDetailsButton = getElement<HTMLButtonElement>(
+  "#clear-details",
+  requestForm
+);
 
-export type SavedCustomer = { readonly name: string; readonly phone: string };
+// Saved data comes from outside this code (an older version of the site, or
+// someone editing storage by hand), so its shape is checked before use
+const isSavedCustomer = (value: unknown): value is SavedCustomer =>
+  typeof value === "object" &&
+  value !== null &&
+  "name" in value &&
+  typeof value.name === "string" &&
+  "phone" in value &&
+  typeof value.phone === "string";
 
 // Storage can be blocked (private browsing, full storage, strict settings).
 // Every read and write is wrapped, so if it fails the form works as normal.
 const loadCustomer = (): SavedCustomer | null => {
   try {
-    // unknown: whatever is stored may have been changed or broken, so it is
-    // checked field by field before it is trusted
-    const saved: unknown = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) ?? "null"
-    );
-    if (
-      typeof saved === "object" &&
-      saved !== null &&
-      "name" in saved &&
-      typeof saved.name === "string" &&
-      "phone" in saved &&
-      typeof saved.phone === "string"
-    ) {
-      return { name: saved.name, phone: saved.phone };
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) {
+      return null;
+    }
+    const saved: unknown = JSON.parse(raw);
+    if (isSavedCustomer(saved)) {
+      return saved;
     }
   } catch {
     // Blocked or unreadable: treat them as a new customer
@@ -70,28 +73,24 @@ export const fillFromSaved = (): boolean => {
   return true;
 };
 
-export const setUpReturningCustomers = (): void => {
-  // "Not you? Clear my details": forget them for good on this device
-  clearDetailsButton.addEventListener("click", () => {
-    forgetCustomer();
-    fields.name.value = "";
+// "Not you? Clear my details": forget them for good on this device
+clearDetailsButton.addEventListener("click", () => {
+  forgetCustomer();
+  fields.name.value = "";
+  fields.phone.value = "";
+  returningNote.hidden = true;
+  fields.name.focus();
+});
+
+// A changed name means it may be someone else: stop welcoming the saved
+// customer, and clear their number if it is still the one we filled in
+fields.name.addEventListener("input", () => {
+  if (returningNote.hidden) return;
+  returningNote.hidden = true;
+  const saved = loadCustomer();
+  if (saved && fields.phone.value === saved.phone) {
     fields.phone.value = "";
-    returningNote.hidden = true;
-    fields.name.focus();
-  });
+  }
+});
 
-  // A changed name means it may be someone else: stop welcoming the saved
-  // customer, and clear their number if it is still the one we filled in
-  fields.name.addEventListener("input", () => {
-    if (returningNote.hidden) {
-      return;
-    }
-    returningNote.hidden = true;
-    const saved = loadCustomer();
-    if (saved && fields.phone.value === saved.phone) {
-      fields.phone.value = "";
-    }
-  });
-
-  fillFromSaved();
-};
+fillFromSaved();

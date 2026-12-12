@@ -1,91 +1,60 @@
-// Every element the request form scripts use, looked up once and shared.
+// The request form's elements, shared by the form files.
 
-// Finds one element and checks it is the kind the code expects, so the
-// other files can use it without null checks. If the page ever loses one,
-// this stops with a message naming it, and the form falls back to sending
-// the way it does without JavaScript.
-const find = <T extends Element>(selector: string, kind: new () => T): T => {
-  const element = document.querySelector(selector);
-  if (!(element instanceof kind)) {
-    throw new Error(`Wheelhouse: ${selector} is missing or not a ${kind.name}`);
+// Finds an element the form can't work without. If the page is missing one,
+// the form scripts stop here with a clear message instead of failing later
+export function getElement<T extends Element>(
+  selector: string,
+  root: ParentNode = document
+): T {
+  const element = root.querySelector<T>(selector);
+  if (!element) {
+    throw new Error(`The page is missing ${selector}`);
   }
   return element;
-};
+}
 
-export const requestForm = find("#request-form", HTMLFormElement);
+export const requestForm = getElement<HTMLFormElement>("#request-form");
 
-// The fields the checks look at, in the order they appear on the page
-export const FIELD_NAMES = [
-  "name",
-  "phone",
-  "service",
-  "bike",
-  "message",
-  "dropoff",
-] as const;
-export type FieldName = (typeof FIELD_NAMES)[number];
-
-// For a string from the page (an element's id), "is this one of our fields?"
-export const isFieldName = (id: string): id is FieldName =>
-  FIELD_NAMES.some((name) => name === id);
-
-// satisfies: every FieldName must be here, and each keeps its exact element
-// type (service stays a <select>, message a <textarea>)
 export const fields = {
-  name: find("#name", HTMLInputElement),
-  phone: find("#phone", HTMLInputElement),
-  service: find("#service", HTMLSelectElement),
-  bike: find("#bike", HTMLSelectElement),
-  message: find("#message", HTMLTextAreaElement),
-  dropoff: find("#dropoff", HTMLInputElement),
-} satisfies Record<FieldName, HTMLElement>;
-
-// The error line under each field
-export const errorLines = {
-  name: find("#name-error", HTMLElement),
-  phone: find("#phone-error", HTMLElement),
-  service: find("#service-error", HTMLElement),
-  bike: find("#bike-error", HTMLElement),
-  message: find("#message-error", HTMLElement),
-  dropoff: find("#dropoff-error", HTMLElement),
-} satisfies Record<FieldName, HTMLElement>;
-
-// The current text of a form control, by its name ("" when nothing is there).
-// FormData can also hold files, so anything that isn't text counts as empty
-export const formValue = (name: string): string => {
-  const value = new FormData(requestForm).get(name);
-  return typeof value === "string" ? value : "";
+  name: getElement<HTMLInputElement>("#name", requestForm),
+  phone: getElement<HTMLInputElement>("#phone", requestForm),
+  service: getElement<HTMLSelectElement>("#service", requestForm),
+  message: getElement<HTMLTextAreaElement>("#message", requestForm),
+  dropoff: getElement<HTMLSelectElement>("#dropoff", requestForm),
 };
 
-// Improvement C: the bike-type field's wrapper and the price line
-export const bikeField = find("#bike-field", HTMLElement);
-export const priceLine = find("#price-line", HTMLElement);
+// "name" | "phone" | "service" | "message" | "dropoff"
+export type FieldId = keyof typeof fields;
+export type Field = (typeof fields)[FieldId];
 
-// Sending and the messages around it
-export const sendButton = find(
-  '#request-form button[type="submit"]',
-  HTMLButtonElement
+export const failureBox = getElement<HTMLElement>("#form-failure", requestForm);
+export const sendButton = getElement<HTMLButtonElement>(
+  'button[type="submit"]',
+  requestForm
 );
-export const sendingNote = find("#sending-note", HTMLElement);
-export const failureBox = find("#form-failure", HTMLElement);
-export const whatsAppButton = find("#whatsapp-fallback", HTMLAnchorElement);
-export const smsButton = find("#send-sms", HTMLButtonElement);
+export const whatsAppButton = getElement<HTMLAnchorElement>(
+  "#whatsapp-fallback",
+  requestForm
+);
+export const sendingNote = getElement<HTMLElement>(
+  "#sending-note",
+  requestForm
+);
+export const sentView = getElement<HTMLElement>("#request-sent");
+export const sentTitle = getElement<HTMLElement>("#request-sent-title");
+export const sendAnotherButton = getElement<HTMLButtonElement>("#send-another");
 
-// The confirmation shown after a confirmed send
-export const sentView = find("#request-sent", HTMLElement);
-export const sentTitle = find("#request-sent-title", HTMLElement);
-export const sentReference = find("#sent-reference", HTMLElement);
-export const sentService = find("#sent-service", HTMLElement);
-export const sentBikeRow = find("#sent-bike-row", HTMLElement);
-export const sentBike = find("#sent-bike", HTMLElement);
-export const sentPriceRow = find("#sent-price-row", HTMLElement);
-export const sentPrice = find("#sent-price", HTMLElement);
-export const sentReply = find("#sent-reply", HTMLElement);
-export const sentDropoffRow = find("#sent-dropoff-row", HTMLElement);
-export const sentDropoff = find("#sent-dropoff", HTMLElement);
-export const sendAnotherButton = find("#send-another", HTMLButtonElement);
+// Shared between files: the current attempt's reference (so the email,
+// "Sent" and the WhatsApp fallback all carry the same one), and whether a
+// send is under way
+export const state: { reference: string; isSending: boolean } = {
+  reference: "",
+  isSending: false,
+};
 
-// The returning-customer banner
-export const returningNote = find("#returning-note", HTMLElement);
-export const returningName = find("#returning-name", HTMLElement);
-export const clearDetailsButton = find("#clear-details", HTMLButtonElement);
+// A form value as trimmed text. FormData can also hold a File, or nothing
+// when the field is missing, and both count as empty here
+export function formText(data: FormData, key: string): string {
+  const value = data.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}

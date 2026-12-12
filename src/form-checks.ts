@@ -1,45 +1,29 @@
-// Checking the form before sending: one rule per field, errors shown under
-// each field, and focus moved to the first one that needs fixing.
-import {
-  errorLines,
-  FIELD_NAMES,
-  fields,
-  isFieldName,
-  requestForm,
-  type FieldName,
-} from "./form-elements";
+// Checking the request form before sending: one message per field,
+// shown under the field, with focus moved to the first one that's wrong
+import { requestForm, fields, getElement } from "./form-elements";
+import type { Field, FieldId } from "./form-elements";
 
 // Ghana mobile numbers: 0 + 9 digits, or 233 / +233 + 9 digits
 const GHANA_PHONE = /^(?:0|\+?233)\d{9}$/;
 
-// Today's date as YYYY-MM-DD on the customer's own clock
-const todayText = (): string => {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-};
+// "Brakes" alone doesn't tell Kwame much. Runs of spaces count as one,
+// so a short word padded with spaces doesn't get through
+const MESSAGE_MIN = 14;
 
-// Drop-off day is optional, but it can't be in the past or a Sunday
-const checkDay = (value: string): string => {
-  if (value === "") {
-    return "";
-  }
-  if (value < todayText()) {
-    return "Pick today or a later day";
-  }
-  // "T00:00" with no zone means midnight on the customer's own clock
-  if (new Date(`${value}T00:00`).getDay() === 0) {
-    return "We're closed on Sundays. Pick Monday to Saturday.";
-  }
-  return "";
-};
+// True for the ids the form checks, so the switch below can cover every one
+// hasOwn, not "in", so inherited names such as "constructor" don't count
+const isFieldId = (id: string): id is FieldId => Object.hasOwn(fields, id);
 
 // The message for one field, or "" if it's fine.
-// trim() removes spaces at both ends, so spaces only counts as empty.
-export const checkField = (name: FieldName): string => {
-  const value = fields[name].value.trim();
-  switch (name) {
+// trim() only removes spaces at the start and end. A message of only spaces
+// becomes "", which the empty checks below then reject.
+export const checkField = (field: Field): string => {
+  const value = field.value.trim();
+  const id = field.id;
+  if (!isFieldId(id)) {
+    return "";
+  }
+  switch (id) {
     case "name":
       return value ? "" : "Enter your name";
     case "phone":
@@ -48,23 +32,19 @@ export const checkField = (name: FieldName): string => {
         : "Enter a Ghana phone number, like 024 400 0001";
     case "service":
       return value ? "" : "Choose a service";
-    case "bike":
-      // Only asked for brakes and gears; for anything else it's switched off
-      if (fields.bike.disabled) {
-        return "";
-      }
-      return value ? "" : "Choose the kind of bike";
     case "message":
-      return value ? "" : "Tell Kwame what's wrong with the bike";
-    case "dropoff":
-      // A half-typed date reads as "" but the browser flags it as badInput,
-      // so it isn't let through as "no day chosen"
-      if (fields.dropoff.validity.badInput) {
-        return "Finish the date, or clear it";
+      if (!value) {
+        return "Tell Kwame what's wrong with the bike";
       }
-      return checkDay(value);
+      return value.replace(/\s+/g, " ").length < MESSAGE_MIN
+        ? "Add a little more detail, like the example above"
+        : "";
+    case "dropoff":
+      // The list only holds open days, and "Not sure yet" is allowed
+      return "";
     default: {
-      const missed: never = name; // a new field stops the build here
+      // A field added to the form but not to this switch stops the build here
+      const missed: never = id;
       return missed;
     }
   }
@@ -72,58 +52,48 @@ export const checkField = (name: FieldName): string => {
 
 // Show an error: "!" plus the words (never colour alone), and mark the
 // field invalid so screen readers say so and the CSS draws the red border
-export const showError = (name: FieldName, message: string): void => {
+export const showError = (field: Field, message: string): void => {
+  const errorLine = getElement<HTMLElement>(`#${field.id}-error`, requestForm);
   const mark = document.createElement("span");
   mark.setAttribute("aria-hidden", "true");
   mark.textContent = "!";
-  errorLines[name].replaceChildren(mark, ` ${message}`);
-  fields[name].setAttribute("aria-invalid", "true");
+  errorLine.replaceChildren(mark, ` ${message}`);
+  field.setAttribute("aria-invalid", "true");
 };
 
-export const clearError = (name: FieldName): void => {
-  errorLines[name].replaceChildren();
-  fields[name].removeAttribute("aria-invalid");
+export const clearError = (field: Field): void => {
+  getElement<HTMLElement>(`#${field.id}-error`, requestForm).replaceChildren();
+  field.removeAttribute("aria-invalid");
 };
 
 // Check every field, show what's wrong, and move focus to the first
 // wrong field. Returns true when everything is fine.
 export const checkForm = (): boolean => {
-  let firstWrong: FieldName | null = null;
-  for (const name of FIELD_NAMES) {
-    const message = checkField(name);
+  let firstWrong: Field | null = null;
+  for (const field of Object.values(fields)) {
+    const message = checkField(field);
     if (message) {
-      showError(name, message);
-      firstWrong ??= name;
+      showError(field, message);
+      firstWrong ??= field;
     } else {
-      clearError(name);
+      clearError(field);
     }
   }
   if (firstWrong) {
-    fields[firstWrong].focus();
+    firstWrong.focus();
   }
   return firstWrong === null;
 };
 
-export const setUpChecks = (): void => {
-  // Our own messages under each field replace the browser's pop-ups.
-  // Without JavaScript, the "required" attributes still stop an empty form.
-  requestForm.noValidate = true;
+// Our own messages under each field replace the browser's pop-ups.
+// Without JavaScript, the "required" attributes still stop an empty form.
+requestForm.noValidate = true;
 
-  // The date picker greys out days before today
-  fields.dropoff.min = todayText();
-
-  // Clear a field's error as soon as the customer fixes it. The event can
-  // come from any control in the form, so only our five fields count
-  requestForm.addEventListener("input", (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement) || !isFieldName(target.id)) {
-      return;
-    }
-    if (
-      target.getAttribute("aria-invalid") === "true" &&
-      !checkField(target.id)
-    ) {
-      clearError(target.id);
-    }
-  });
-};
+// Clear a field's error as soon as the customer fixes it. The input event can
+// come from any control in the form, so only the checked fields are looked at
+requestForm.addEventListener("input", (event) => {
+  const field = Object.values(fields).find((f) => f === event.target);
+  if (field?.getAttribute("aria-invalid") === "true" && !checkField(field)) {
+    clearError(field);
+  }
+});

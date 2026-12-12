@@ -10,6 +10,16 @@
     />
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/styles.css" />
+    <!-- Without JavaScript the service list is empty and the form can't be
+         sent, so it is hidden rather than shown as if it worked -->
+    <noscript>
+      <style>
+        /* Two ids, so it outranks "#request .message-form { display: grid }" */
+        #request #request-form {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -46,7 +56,7 @@
             are done the same day.
           </p>
 
-          <p class="hours" data-needs-js hidden>
+          <p class="hours">
             <strong>Open <span data-opening-hours></span></strong>
           </p>
 
@@ -91,31 +101,29 @@
           <h2 id="services-title">Services and prices</h2>
           <p class="section-intro">
             We fix all types of bicycles, from quick tune-ups to full rebuilds.
+            Where a price depends on the bike, "standard" means road, hybrid,
+            BMX and kids' bikes.
           </p>
-          <!-- Drawn by src/service-cards.ts from src/data/services.ts -->
-          <ul class="service-list" id="service-list"></ul>
+          <!-- Drawn from src/data/services.ts by service-cards.ts -->
+          <ul class="service-list"></ul>
+          <p class="note" id="prices-updated" hidden></p>
           <noscript>
-            <p>
+            <p class="note">
               Prices and the request form need JavaScript. Call
-              <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> or message
-              us on <a href="https://wa.me/233244000001">WhatsApp</a>.
+              <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> or
+              <a href="https://wa.me/233244000001">message us on WhatsApp</a>.
             </p>
           </noscript>
         </div>
       </section>
 
-      <!-- 05b Common repairs explained: drawn by src/repairs.ts -->
-      <section
-        id="repairs"
-        class="section"
-        aria-labelledby="repairs-title"
-        hidden
-      >
+      <!-- 05b Common repairs explained: drawn from src/data/services.ts -->
+      <section id="repairs" class="section" aria-labelledby="repairs-title">
         <div class="container split split--aside">
           <div>
             <h2 id="repairs-title">Common repairs explained</h2>
             <p class="section-intro">
-              What Kwame does for each job, and the signs your bike needs it.
+              What each job involves, and when your bike needs it.
             </p>
           </div>
           <div id="repair-list"></div>
@@ -141,9 +149,9 @@
             <li>You approve. Nothing happens without your go-ahead.</li>
             <li>We fix it, and let you know when it is ready to collect.</li>
           </ol>
-          <p class="note" data-needs-js hidden>
+          <p class="note">
             Bigger repairs that need the bike overnight have a storage fee of
-            <span data-storage-fee></span> per day.
+            GH₵ <span data-storage-fee></span> per day.
           </p>
         </div>
       </section>
@@ -207,9 +215,9 @@
             </p>
           </div>
 
-          <div data-needs-js hidden>
+          <div>
             <h3>Also in stock</h3>
-            <!-- Drawn by src/shop-facts.ts from src/data/services.ts -->
+            <!-- Drawn from src/data/services.ts by shop-details.ts -->
             <ul class="ticks" id="stock-list"></ul>
             <p class="note">
               If we do not have what you need, we can usually get it within a
@@ -333,7 +341,7 @@
               >
             </p>
           </address>
-          <p class="hours" data-needs-js hidden>
+          <p class="hours">
             <svg
               class="icon"
               viewBox="0 0 24 24"
@@ -410,6 +418,13 @@
           </div>
 
           <div>
+            <noscript>
+              <p class="note">
+                Prices and the request form need JavaScript. Call
+                <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> or
+                <a href="https://wa.me/233244000001">message us on WhatsApp</a>.
+              </p>
+            </noscript>
             <form
               class="message-form"
               id="request-form"
@@ -419,7 +434,7 @@
             >
               <div class="form-intro">
                 <h3 id="request-form-title">Send a repair request</h3>
-                <p class="note" data-needs-js hidden>
+                <p class="note">
                   Kwame replies during opening hours,
                   <span data-opening-hours></span>.
                 </p>
@@ -502,7 +517,7 @@
                     required
                     aria-describedby="service-error"
                   >
-                    <!-- Drawn by src/service-options.ts from src/data/services.ts -->
+                    <!-- Options drawn from src/data/services.ts by service-options.ts -->
                   </select>
                   <p class="field-error" id="service-error"></p>
                 </div>
@@ -512,38 +527,16 @@
                   <p class="note" id="dropoff-hint">
                     Walk-ins are welcome too.
                   </p>
-                  <input
-                    type="date"
+                  <select
                     id="dropoff"
                     name="dropoff"
                     aria-describedby="dropoff-hint dropoff-error"
-                  />
+                  >
+                    <!-- Open days drawn from src/data/services.ts by dropoff-days.ts -->
+                  </select>
                   <p class="field-error" id="dropoff-error"></p>
                 </div>
               </div>
-
-              <!-- Improvement C: the kind of bike for jobs priced by bike, and
-                   the chosen service's price. Filled in by src/price-line.ts -->
-              <div class="field" id="bike-field" hidden>
-                <label for="bike">What kind of bike?</label>
-                <p class="note" id="bike-hint">
-                  Standard means road, hybrid, BMX or kids' bikes.
-                </p>
-                <select
-                  id="bike"
-                  aria-describedby="bike-hint bike-error"
-                  disabled
-                ></select>
-                <p class="field-error" id="bike-error"></p>
-              </div>
-
-              <p
-                class="note"
-                id="price-line"
-                aria-live="polite"
-                data-needs-js
-                hidden
-              ></p>
 
               <div class="field">
                 <label for="message">What's wrong with the bike?</label>
@@ -644,15 +637,6 @@
                   <dt>Service</dt>
                   <dd id="sent-service"></dd>
                 </div>
-                <!-- Improvement C: shown only when the request has them -->
-                <div id="sent-bike-row" hidden>
-                  <dt>Bike</dt>
-                  <dd id="sent-bike"></dd>
-                </div>
-                <div id="sent-price-row" hidden>
-                  <dt>Price shown</dt>
-                  <dd id="sent-price"></dd>
-                </div>
                 <div>
                   <dt>Reply by</dt>
                   <dd id="sent-reply"></dd>
@@ -688,8 +672,8 @@
           Area, Kumasi
         </p>
         <p>
-          <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a
-          ><span data-needs-js hidden> · <span data-opening-hours></span></span>
+          <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> ·
+          <span data-opening-hours></span>
         </p>
         <p>&copy; 2026 Wheelhouse Bike Repair</p>
       </div>

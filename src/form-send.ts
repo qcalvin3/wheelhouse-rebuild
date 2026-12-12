@@ -1,46 +1,26 @@
-// Sending the request to Web3Forms, and deciding what the customer sees
-// next: "Sent" only when Web3Forms confirms it, otherwise the failure panel.
-import {
-  formValue,
-  requestForm,
-  sendButton,
-  sendingNote,
-} from "./form-elements";
+// Sending the request to Web3Forms, which emails it to Kwame. "Sent" is only
+// shown when Web3Forms confirms it; anything else shows the failure panel.
+import { requestForm, sendButton, state, formText } from "./form-elements";
 import { checkForm } from "./form-checks";
-import {
-  hideFailure,
-  showFailed,
-  showSent,
-  type SentRequest,
-} from "./form-messages";
-import { jobDetails } from "./job";
-import { pickedJob } from "./price-line";
-import { newReference } from "./reference";
+import { hideFailure, setSending, showSent, showFailed } from "./form-messages";
 import { saveCustomer } from "./returning-customers";
 import { serviceNameFor } from "./service-options";
 
-// Give up on Web3Forms after this long
-const TIMEOUT_MS = 15_000;
-
-// True while a request is on its way, so a second tap can be ignored
-let isSending = false;
-
-// While sending: spinner + words, button locked, note underneath
-const setSending = (sending: boolean): void => {
-  isSending = sending;
-  sendButton.disabled = sending;
-  sendingNote.hidden = !sending;
-  if (sending) {
-    const spinner = document.createElement("span");
-    spinner.className = "spinner";
-    spinner.setAttribute("aria-hidden", "true");
-    sendButton.replaceChildren(spinner, "Sending your request\u2026");
-  }
+// A reference the customer can quote at the workshop: WH-051226-1432 is
+// 5 Dec 2026 at 14:32. UTC is Ghana time all year, so no clock-change problem
+export const makeReference = (now = new Date()): string => {
+  const two = (number: number) => String(number).padStart(2, "0");
+  const day = two(now.getUTCDate());
+  const month = two(now.getUTCMonth() + 1); // months count from 0
+  const year = two(now.getUTCFullYear() % 100);
+  const hours = two(now.getUTCHours());
+  const minutes = two(now.getUTCMinutes());
+  return `WH-${day}${month}${year}-${hours}${minutes}`;
 };
 
-// Web3Forms' answer is outside our code, so it arrives as unknown and only
-// counts as sent when it really says { success: true }
-const isConfirmed = (reply: unknown): boolean =>
+// Web3Forms' reply comes from outside this code, so it starts as unknown and
+// counts as a success only when it really says { success: true }
+const isSuccess = (reply: unknown): boolean =>
   typeof reply === "object" &&
   reply !== null &&
   "success" in reply &&
@@ -48,43 +28,36 @@ const isConfirmed = (reply: unknown): boolean =>
 
 const sendRequest = async (): Promise<void> => {
   // A second tap while sending does nothing
-  if (isSending) {
+  if (state.isSending) {
     return;
   }
   hideFailure();
   setSending(true);
-  // One reference per attempt, made after the checks have passed.
-  // First in the data, so it's the first line of Kwame's email
-  const reference = newReference();
-  const name = formValue("name").trim();
-  const phone = formValue("phone").trim();
-  // Kwame reads the service's name; the dropdown's value is its id
-  const service = serviceNameFor(formValue("service"));
-  // Improvement C: the bike and the price the customer was shown
-  const details = jobDetails(pickedJob());
-  const data: Record<string, FormDataEntryValue> = {
-    reference,
-    ...Object.fromEntries(new FormData(requestForm)),
-    name,
-    phone,
-    service,
-    message: formValue("message").trim(),
-    subject: `New repair request ${reference} from ${name}`,
-    ...Object.fromEntries(details.map(({ key, value }) => [key, value])),
+  // One reference per attempt, made after the checks have passed
+  state.reference = makeReference();
+  const form = new FormData(requestForm);
+  const request = {
+    name: formText(form, "name"),
+    phone: formText(form, "phone"),
+    // The dropdown sends an id; Kwame's email and the Sent view show the name
+    service: serviceNameFor(formText(form, "service")),
+    message: formText(form, "message"),
+    dropoff: formText(form, "dropoff"),
+    reply: formText(form, "reply"),
   };
-  // What the "Sent" view will show, read before the form is cleared
-  const request: SentRequest = {
-    reference,
-    service,
-    details,
-    reply: formValue("reply"),
-    dropoff: formValue("dropoff"),
+  // The reference goes first, so it's the first line of Kwame's email. Every
+  // field is sent, including the hidden ones Web3Forms needs (access_key, botcheck)
+  const body = {
+    reference: state.reference,
+    ...Object.fromEntries(form),
+    ...request,
+    subject: `New repair request ${state.reference} from ${request.name}`,
   };
 
   // AbortSignal.timeout() isn't in older Safari (before iOS 16), so the
   // 15-second limit is built from AbortController, which works back to iOS 12
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), 15000);
 
   let sent = false;
   try {
@@ -94,12 +67,12 @@ const sendRequest = async (): Promise<void> => {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
     const reply: unknown = await response.json();
     // "Sent" only when Web3Forms itself confirms it
-    sent = response.ok && isConfirmed(reply);
+    sent = response.ok && isSuccess(reply);
   } catch {
     // No internet, the 15-second timeout, or a broken reply: sent stays false
   } finally {
@@ -110,20 +83,18 @@ const sendRequest = async (): Promise<void> => {
   if (sent) {
     requestForm.reset();
     sendButton.textContent = "Send request";
-    showSent(request);
-    saveCustomer({ name, phone });
+    showSent({ reference: state.reference, ...request });
+    saveCustomer(request);
   } else {
     showFailed();
   }
 };
 
-export const setUpSending = (): void => {
-  requestForm.addEventListener("submit", (event) => {
-    // Stop the browser's own send; we decide when it's ready
-    event.preventDefault();
-    if (!checkForm()) {
-      return;
-    }
-    void sendRequest();
-  });
-};
+requestForm.addEventListener("submit", (event) => {
+  // Stop the browser's own send; we decide when it's ready
+  event.preventDefault();
+  if (!checkForm()) {
+    return;
+  }
+  void sendRequest();
+});

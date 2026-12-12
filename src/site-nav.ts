@@ -1,22 +1,16 @@
-// The header menu: links in the header on wider screens; on phones a pop-up
-// that closes after a link is chosen, on Escape, or when focus leaves.
-
+// Site menu: links in the header on wider screens; on phones a pop-up that
+// closes after a link is chosen, on Escape, or when focus leaves
 // Shared tablet/desktop breakpoint: keep 48rem in sync with
 // @media (min-width: 48rem) in css/styles.css
 const DESKTOP_BREAKPOINT = "(min-width: 48rem)";
+const menu = document.querySelector<HTMLDetailsElement>(".site-nav details");
 
-export const setUpSiteNav = (): void => {
-  const menu = document.querySelector(".site-nav details");
-  // instanceof checks it really is a <details>, so TypeScript knows .open exists
-  if (!(menu instanceof HTMLDetailsElement)) {
-    return;
-  }
-
+if (menu) {
   const toggle = menu.querySelector("summary");
 
   // On tablets and up the links sit in the header, so keep the menu open there
   const wideScreen = window.matchMedia(DESKTOP_BREAKPOINT);
-  const syncMenuToScreen = (): void => {
+  const syncMenuToScreen = () => {
     menu.open = wideScreen.matches;
   };
   syncMenuToScreen();
@@ -31,12 +25,12 @@ export const setUpSiteNav = (): void => {
   });
 
   // Close after a link is chosen, so the menu doesn't cover the section.
-  // event.target can be any node, so check it is an element before .closest
+  // The click can land on text, which isn't an Element, so that's checked first
   menu.addEventListener("click", (event) => {
-    const clicked = event.target;
+    const target = event.target;
     if (
-      clicked instanceof Element &&
-      clicked.closest("a") &&
+      target instanceof Element &&
+      target.closest("a") &&
       !wideScreen.matches
     ) {
       menu.open = false;
@@ -51,8 +45,8 @@ export const setUpSiteNav = (): void => {
     }
   });
 
-  // Close when keyboard focus moves outside the menu. relatedTarget is where
-  // focus went, or null when it left the page
+  // Close when keyboard focus moves outside the menu. relatedTarget is null
+  // when focus leaves the page, which also counts as outside
   menu.addEventListener("focusout", (event) => {
     const next = event.relatedTarget;
     const stillInside = next instanceof Node && menu.contains(next);
@@ -60,4 +54,4 @@ export const setUpSiteNav = (): void => {
       menu.open = false;
     }
   });
-};
+}

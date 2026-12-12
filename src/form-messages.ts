@@ -132,8 +132,8 @@ export const showSent = (request: SentRequest): void => {
     request.details.find((item) => item.key === key)?.value ?? "";
   sentBike.textContent = detail("bike");
   sentBikeRow.hidden = !detail("bike");
-  sentPrice.textContent = detail("price");
-  sentPriceRow.hidden = !detail("price");
+  sentPrice.textContent = detail("price shown");
+  sentPriceRow.hidden = !detail("price shown");
   sentReply.textContent = isReply(request.reply)
     ? REPLY_LABELS[request.reply]
     : request.reply;

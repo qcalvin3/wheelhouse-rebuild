@@ -43,7 +43,11 @@ describe("jobDetails", () => {
     };
     expect(jobDetails(job)).toEqual([
       { key: "bike", label: "Bike", value: "Mountain bike" },
-      { key: "price", label: "Price shown", value: "GH₵ 150 (mountain bike)" },
+      {
+        key: "price shown",
+        label: "Price shown",
+        value: "GH₵ 150 (mountain bike)",
+      },
     ]);
   });
 });

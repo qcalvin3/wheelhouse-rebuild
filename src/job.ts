@@ -54,7 +54,7 @@ export const jobFor = (
 // What a person reads about the job: in Kwame's email (key), and in the
 // WhatsApp text and the "Sent" view (label)
 export type JobDetail = {
-  readonly key: "bike" | "price";
+  readonly key: "bike" | "price shown";
   readonly label: string;
   readonly value: string;
 };
@@ -67,11 +67,11 @@ export const jobDetails = (job: Job | null): JobDetail[] => {
     case "dependsOnBike":
       return [
         { key: "bike", label: "Bike", value: BIKE_NAMES[job.bike] },
-        { key: "price", label: "Price shown", value: job.price },
+        { key: "price shown", label: "Price shown", value: job.price },
       ];
     case "fixed":
     case "afterInspection":
-      return [{ key: "price", label: "Price shown", value: job.price }];
+      return [{ key: "price shown", label: "Price shown", value: job.price }];
     case "somethingElse":
       return [];
     default: {

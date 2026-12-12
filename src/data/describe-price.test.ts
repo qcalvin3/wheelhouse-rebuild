@@ -9,7 +9,12 @@ import { services, settings } from "./services";
 const TODAY = "2026-12-10";
 const LATER = "2027-03-01"; // more than 60 days after TODAY
 
-// Kwame hasn't confirmed any price yet, so the tests confirm their own
+// Every test brings its own pricing, so confirming a real price in
+// services.ts never changes these results
+const unconfirmed = {
+  ...services["tune-up"],
+  pricing: { kind: "fixed", checkedOn: "not confirmed" },
+} as const;
 const tuneUp = {
   ...services["tune-up"],
   pricing: { kind: "fixed", cedis: 80, checkedOn: TODAY },
@@ -22,12 +27,14 @@ const brakes = {
     checkedOn: TODAY,
   },
 } as const;
+const rebuild = {
+  ...services["full-rebuild"],
+  pricing: { kind: "afterInspection" },
+} as const;
 
 describe("describePrice", () => {
   it("never shows a price Kwame hasn't confirmed", () => {
-    expect(describePrice(services["tune-up"], TODAY, settings)).toBe(
-      STALE_TEXT
-    );
+    expect(describePrice(unconfirmed, TODAY, settings)).toBe(STALE_TEXT);
   });
 
   it("shows a confirmed fixed price", () => {
@@ -47,9 +54,7 @@ describe("describePrice", () => {
   });
 
   it("never shows a number for a job priced after inspection", () => {
-    expect(describePrice(services["full-rebuild"], TODAY, settings)).toBe(
-      AFTER_INSPECTION_TEXT
-    );
+    expect(describePrice(rebuild, TODAY, settings)).toBe(AFTER_INSPECTION_TEXT);
   });
 
   it("hides a price once it is out of date, or unreadable", () => {

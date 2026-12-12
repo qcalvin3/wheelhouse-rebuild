@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { STALE_TEXT, AFTER_INSPECTION_TEXT } from "./data/describe-price";
+import { AFTER_INSPECTION_TEXT, describePrice } from "./data/describe-price";
+import { services, settings } from "./data/services";
 import { jobDetails, jobFor, type Job } from "./job";
 
 const TODAY = "2026-12-10";
+
+// What the card would say for a service, so these tests follow the data:
+// confirming a price in services.ts changes both sides together
+const cardPrice = (id: "brake-overhaul" | "tune-up", bike?: "mountain") =>
+  describePrice(services[id], TODAY, settings, bike);
 
 describe("jobFor", () => {
   it("needs a bike type before brakes or gears count as a job", () => {
@@ -10,14 +16,14 @@ describe("jobFor", () => {
     expect(jobFor("brake-overhaul", "mountain", TODAY)).toEqual({
       kind: "dependsOnBike",
       bike: "mountain",
-      price: STALE_TEXT, // no price is confirmed yet
+      price: cardPrice("brake-overhaul", "mountain"),
     });
   });
 
   it("ignores a bike type for any other service", () => {
     expect(jobFor("tune-up", "mountain", TODAY)).toEqual({
       kind: "fixed",
-      price: STALE_TEXT,
+      price: cardPrice("tune-up"),
     });
     expect(jobFor("full-rebuild", "", TODAY)).toEqual({
       kind: "afterInspection",

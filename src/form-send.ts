@@ -5,6 +5,8 @@ import { checkForm } from "./form-checks";
 import { hideFailure, setSending, showSent, showFailed } from "./form-messages";
 import { saveCustomer } from "./returning-customers";
 import { serviceNameFor } from "./service-options";
+import { jobDetails } from "./job";
+import { pickedJob } from "./price-line";
 
 // A reference the customer can quote at the workshop: WH-051226-1432 is
 // 5 Dec 2026 at 14:32. UTC is Ghana time all year, so no clock-change problem
@@ -45,6 +47,8 @@ const sendRequest = async (): Promise<void> => {
     dropoff: formText(form, "dropoff"),
     reply: formText(form, "reply"),
   };
+  // Improvement C: the bike and the price the customer was shown
+  const details = jobDetails(pickedJob());
   // The reference goes first, so it's the first line of Kwame's email. Every
   // field is sent, including the hidden ones Web3Forms needs (access_key, botcheck)
   const body = {
@@ -52,6 +56,7 @@ const sendRequest = async (): Promise<void> => {
     ...Object.fromEntries(form),
     ...request,
     subject: `New repair request ${state.reference} from ${request.name}`,
+    ...Object.fromEntries(details.map(({ key, value }) => [key, value])),
   };
 
   // AbortSignal.timeout() isn't in older Safari (before iOS 16), so the
@@ -83,7 +88,7 @@ const sendRequest = async (): Promise<void> => {
   if (sent) {
     requestForm.reset();
     sendButton.textContent = "Send request";
-    showSent({ reference: state.reference, ...request });
+    showSent({ reference: state.reference, ...request, details });
     saveCustomer(request);
   } else {
     showFailed();

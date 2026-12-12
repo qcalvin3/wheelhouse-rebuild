@@ -19,13 +19,18 @@ export const fields = {
   name: getElement<HTMLInputElement>("#name", requestForm),
   phone: getElement<HTMLInputElement>("#phone", requestForm),
   service: getElement<HTMLSelectElement>("#service", requestForm),
+  bike: getElement<HTMLSelectElement>("#bike", requestForm),
   message: getElement<HTMLTextAreaElement>("#message", requestForm),
   dropoff: getElement<HTMLSelectElement>("#dropoff", requestForm),
 };
 
-// "name" | "phone" | "service" | "message" | "dropoff"
+// "name" | "phone" | "service" | "bike" | "message" | "dropoff"
 export type FieldId = keyof typeof fields;
 export type Field = (typeof fields)[FieldId];
+
+// Improvement C: the bike field's wrapper and the price line
+export const bikeField = getElement<HTMLElement>("#bike-field", requestForm);
+export const priceLine = getElement<HTMLElement>("#price-line", requestForm);
 
 export const failureBox = getElement<HTMLElement>("#form-failure", requestForm);
 export const sendButton = getElement<HTMLButtonElement>(

@@ -32,6 +32,12 @@ export const checkField = (field: Field): string => {
         : "Enter a Ghana phone number, like 024 400 0001";
     case "service":
       return value ? "" : "Choose a service";
+    case "bike":
+      // Only asked for brakes and gears; for anything else it's switched off
+      if (fields.bike.disabled) {
+        return "";
+      }
+      return value ? "" : "Choose the kind of bike";
     case "message":
       if (!value) {
         return "Tell Kwame what's wrong with the bike";

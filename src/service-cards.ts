@@ -73,8 +73,10 @@ const makeCard = (service: Service, priceLines: string[]): HTMLLIElement => {
   return card;
 };
 
-const today = todayInGhana();
-const problems = checkData(services, settings, today);
+// Exported so the request form's price line (price-line.ts) follows the same
+// date and the same "data has a problem" rule as these cards
+export const today = todayInGhana();
+export const problems = checkData(services, settings, today);
 for (const problem of problems) {
   // eslint-disable-next-line no-console -- data mistakes must be visible to whoever edits services.ts
   console.error(`Service data: ${problem}`);

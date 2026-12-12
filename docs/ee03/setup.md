@@ -124,7 +124,7 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 ### `package.json` and `npm` scripts
 
-- **What it does:** Declares all tooling under exact-pinned `devDependencies` (`"type": "module"` for ES module configs and `"engines": { "node": ">=22" }` for Node runtime checks) and exposes one shared set of commands: `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm run lint:fix`, `npm run format`, and `npm run format:check`.
+- **What it does:** Declares all tooling under exact-pinned `devDependencies` (`"type": "module"` for ES module configs and `"engines": { "node": ">=22" }` for Node runtime checks) and exposes one shared set of commands: `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm run lint:fix`, `npm run format`, `npm run format:check`, `npm run typecheck`, and `npm test` (Vitest unit tests).
 - **What goes wrong without it:** Every subsequent tool (Vite, ESLint, Prettier, Husky, and GitHub Actions) hangs off `package.json`. Without shared scripts, a new developer needs verbal instructions to run checks, and local runs drift from CI runs.
 
 ### Vite (`vite.config.js` and `<script type="module">` in `index.html`)
@@ -159,7 +159,7 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 ### GitHub Actions CI (`.github/workflows/ci.yml`)
 
-- **What it does:** Boots a clean `ubuntu-latest` virtual machine with Node 22 on pushes and pull requests targeting `develop` and `main`, installs exact locked dependencies via `npm ci`, and runs `npm run format:check`, `npm run lint`, `npm run build`, and `scripts/check-data.ts` (the same data checks the page runs, so a wrong price, date or setting fails the pull request), reporting a visible green or red status check directly on the pull request.
+- **What it does:** Boots a clean `ubuntu-latest` virtual machine with Node 22 on pushes and pull requests targeting `develop` and `main`, installs exact locked dependencies via `npm ci`, and runs `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, and `scripts/check-data.ts` (the same data checks the page runs, so a wrong price, date or setting fails the pull request), reporting a visible green or red status check directly on the pull request.
 - **What goes wrong without it:** Local pre-commit hooks can be skipped with `git commit --no-verify` or fail silently if someone edits a file before running `npm install`. CI runs on a neutral machine that cannot be bypassed, proving that formatting, linting, and the production build all pass before any human spends time reviewing or merging the pull request.
 
 ### GitHub Pages deploy (`.github/workflows/deploy.yml`)

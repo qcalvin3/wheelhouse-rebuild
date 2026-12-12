@@ -45,6 +45,9 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
     sentView.hidden = true;
     requestForm.hidden = false;
     fields.service.value = link.dataset.service ?? "";
+    // Setting .value doesn't fire "change", so announce it: the price line
+    // and the bike field listen for it
+    fields.service.dispatchEvent(new Event("change"));
     clearError(fields.service);
     history.pushState(null, "", link.hash);
     // Centre the message box itself: on a phone the section top leaves it

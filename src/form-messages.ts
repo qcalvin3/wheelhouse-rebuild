@@ -14,6 +14,8 @@ import {
   formText,
   getElement,
 } from "./form-elements";
+import { jobDetails, type JobDetail } from "./job";
+import { pickedJob } from "./price-line";
 import { fillFromSaved } from "./returning-customers";
 import { serviceNameFor } from "./service-options";
 
@@ -34,6 +36,7 @@ const isReply = (value: string): value is Reply => value in REPLY_LABELS;
 export type SentSummary = {
   reference: string;
   service: string;
+  details: readonly JobDetail[]; // improvement C: the bike and price shown
   reply: string;
   dropoff: string;
 };
@@ -46,6 +49,8 @@ export const buildSummary = (): string => {
     `Name: ${formText(data, "name")}`,
     `Phone: ${formText(data, "phone")}`,
     `Service: ${serviceNameFor(formText(data, "service"))}`,
+    // Improvement C: the bike and the price the customer was shown
+    ...jobDetails(pickedJob()).map(({ label, value }) => `${label}: ${value}`),
     `Problem: ${formText(data, "message")}`,
     `Reference: ${state.reference}`,
   ];
@@ -132,6 +137,14 @@ export const setSending = (sending: boolean): void => {
 export const showSent = (sent: SentSummary): void => {
   getElement("#sent-reference", sentView).textContent = sent.reference;
   getElement("#sent-service", sentView).textContent = sent.service;
+  // Improvement C: a row is only shown when the request has that detail
+  const detail = (key: JobDetail["key"]): string =>
+    sent.details.find((item) => item.key === key)?.value ?? "";
+  getElement("#sent-bike", sentView).textContent = detail("bike");
+  getElement<HTMLElement>("#sent-bike-row", sentView).hidden = !detail("bike");
+  getElement("#sent-price", sentView).textContent = detail("price shown");
+  getElement<HTMLElement>("#sent-price-row", sentView).hidden =
+    !detail("price shown");
   getElement("#sent-reply", sentView).textContent = isReply(sent.reply)
     ? REPLY_LABELS[sent.reply]
     : sent.reply;

@@ -10,6 +10,16 @@
     />
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/styles.css" />
+    <!-- Without JavaScript the service list is empty and the form can't be
+         sent, so it is hidden rather than shown as if it worked -->
+    <noscript>
+      <style>
+        /* Two ids, so it outranks "#request .message-form { display: grid }" */
+        #request #request-form {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -47,7 +57,7 @@
           </p>
 
           <p class="hours">
-            <strong>Open Monday to Saturday, 8am to 5:30pm</strong>
+            <strong>Open <span data-opening-hours></span></strong>
           </p>
 
           <div class="actions">
@@ -91,109 +101,32 @@
           <h2 id="services-title">Services and prices</h2>
           <p class="section-intro">
             We fix all types of bicycles, from quick tune-ups to full rebuilds.
+            Where a price depends on the bike, "standard" means road, hybrid,
+            BMX and kids' bikes.
           </p>
-          <ul class="service-list">
-            <li class="service-card">
-              <h3>Tyre and tube replacement</h3>
-              <img
-                class="service-photo"
-                src="images/tyre.webp"
-                alt="Bike tyres, an inner tube and repair tools on a workbench"
-                width="373"
-                height="249"
-                loading="lazy"
-              />
-              <p>
-                Front or rear tyre and tube. We carry most common sizes in
-                stock.
-              </p>
-              <p class="price">From GH₵ 60</p>
-            </li>
-            <li class="service-card">
-              <h3>Basic tune-up</h3>
-              <img
-                class="service-photo"
-                src="images/tune-up.webp"
-                alt="Mechanic in gloves servicing the chain and crank of a bike"
-                width="656"
-                height="437"
-                loading="lazy"
-              />
-              <p>
-                Brake adjustment, gear indexing, tyre pressure check and general
-                inspection. Most bikes done in under an hour.
-              </p>
-              <p class="price">From GH₵ 80</p>
-            </li>
-            <li class="service-card">
-              <h3>Brake overhaul</h3>
-              <img
-                class="service-photo"
-                src="images/brakes.webp"
-                alt="Gloved hands adjusting a bike brake on the front wheel"
-                width="720"
-                height="480"
-                loading="lazy"
-              />
-              <p>
-                Brake cable and pad replacement, lever adjustment and bleed for
-                hydraulic systems.
-              </p>
-              <p class="price">From GH₵ 120</p>
-            </li>
-            <li class="service-card">
-              <h3>Gear system overhaul</h3>
-              <img
-                class="service-photo"
-                src="images/gears.webp"
-                alt="Close-up of the rear gears and chain on a bike"
-                width="620"
-                height="413"
-                loading="lazy"
-              />
-              <p>
-                Derailleur alignment, cable replacement, chain and cassette
-                inspection. Includes a test ride.
-              </p>
-              <p class="price">From GH₵ 150</p>
-            </li>
-            <li class="service-card">
-              <h3>Full bike rebuild</h3>
-              <img
-                class="service-photo"
-                src="images/rebuild.webp"
-                alt="Every part of a bike laid out separately on the floor"
-                width="720"
-                height="480"
-                loading="lazy"
-              />
-              <p>
-                Complete strip-down, clean, grease and rebuild. Best for bikes
-                that have not been serviced in years.
-              </p>
-              <p class="price">From GH₵ 350</p>
-            </li>
-            <li class="service-card">
-              <h3>Custom builds</h3>
-              <img
-                class="service-photo"
-                src="images/custom.webp"
-                alt="Bare bike frame clamped on a workbench with a spirit level"
-                width="480"
-                height="320"
-                loading="lazy"
-              />
-              <p>
-                Building a bike from scratch or upgrading parts. Get in touch to
-                discuss what you have in mind.
-              </p>
-              <p class="price">
-                <a href="#request" data-service="Custom builds"
-                  >Ask for a quote</a
-                >
-              </p>
-            </li>
-          </ul>
+          <!-- Drawn from src/data/services.ts by service-cards.ts -->
+          <ul class="service-list"></ul>
+          <p class="note" id="prices-updated" hidden></p>
+          <noscript>
+            <p class="note">
+              Prices and the request form need JavaScript. Call
+              <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> or
+              <a href="https://wa.me/233244000001">message us on WhatsApp</a>.
+            </p>
+          </noscript>
+        </div>
+      </section>
+
+      <!-- 05b Common repairs explained: drawn from src/data/services.ts -->
+      <section id="repairs" class="section" aria-labelledby="repairs-title">
+        <div class="container split split--aside">
+          <div>
+            <h2 id="repairs-title">Common repairs explained</h2>
+            <p class="section-intro">
+              What each job involves, and when your bike needs it.
+            </p>
+          </div>
+          <div id="repair-list"></div>
         </div>
       </section>
 
@@ -218,7 +151,7 @@
           </ol>
           <p class="note">
             Bigger repairs that need the bike overnight have a storage fee of
-            GH₵ 10 per day.
+            GH₵ <span data-storage-fee></span> per day.
           </p>
         </div>
       </section>
@@ -284,13 +217,8 @@
 
           <div>
             <h3>Also in stock</h3>
-            <ul class="ticks">
-              <li>Lights</li>
-              <li>Helmets</li>
-              <li>Locks</li>
-              <li>Pumps</li>
-              <li>Basic spare parts</li>
-            </ul>
+            <!-- Drawn from src/data/services.ts by shop-details.ts -->
+            <ul class="ticks" id="stock-list"></ul>
             <p class="note">
               If we do not have what you need, we can usually get it within a
               few days.
@@ -423,7 +351,9 @@
               <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
               <path d="M12 7v5l3 3" />
             </svg>
-            <span><strong>Open Monday to Saturday, 8am to 5:30pm</strong></span>
+            <span
+              ><strong>Open <span data-opening-hours></span></strong
+            ></span>
           </p>
         </div>
       </section>
@@ -488,6 +418,13 @@
           </div>
 
           <div>
+            <noscript>
+              <p class="note">
+                Prices and the request form need JavaScript. Call
+                <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> or
+                <a href="https://wa.me/233244000001">message us on WhatsApp</a>.
+              </p>
+            </noscript>
             <form
               class="message-form"
               id="request-form"
@@ -498,8 +435,8 @@
               <div class="form-intro">
                 <h3 id="request-form-title">Send a repair request</h3>
                 <p class="note">
-                  Kwame replies during opening hours, Monday to Saturday, 8am to
-                  5:30pm.
+                  Kwame replies during opening hours,
+                  <span data-opening-hours></span>.
                 </p>
               </div>
 
@@ -580,14 +517,7 @@
                     required
                     aria-describedby="service-error"
                   >
-                    <option value="">Choose a service</option>
-                    <option>Tyre and tube replacement</option>
-                    <option>Basic tune-up</option>
-                    <option>Brake overhaul</option>
-                    <option>Gear system overhaul</option>
-                    <option>Full bike rebuild</option>
-                    <option>Custom builds</option>
-                    <option>Something else</option>
+                    <!-- Options drawn from src/data/services.ts by service-options.ts -->
                   </select>
                   <p class="field-error" id="service-error"></p>
                 </div>
@@ -597,12 +527,13 @@
                   <p class="note" id="dropoff-hint">
                     Walk-ins are welcome too.
                   </p>
-                  <input
-                    type="date"
+                  <select
                     id="dropoff"
                     name="dropoff"
                     aria-describedby="dropoff-hint dropoff-error"
-                  />
+                  >
+                    <!-- Open days drawn from src/data/services.ts by dropoff-days.ts -->
+                  </select>
                   <p class="field-error" id="dropoff-error"></p>
                 </div>
               </div>
@@ -716,7 +647,7 @@
                 </div>
               </dl>
               <p class="note">
-                Opening hours: Monday to Saturday, 8am to 5:30pm.
+                Opening hours: <span data-opening-hours></span>.
               </p>
               <button type="button" class="btn btn-secondary" id="send-another">
                 Send another request
@@ -741,12 +672,12 @@
           Area, Kumasi
         </p>
         <p>
-          <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> · Monday to
-          Saturday, 8am to 5:30pm
+          <a href="tel:+233322000000">0322&nbsp;000&nbsp;000</a> ·
+          <span data-opening-hours></span>
         </p>
         <p>&copy; 2026 Wheelhouse Bike Repair</p>
       </div>
     </footer>
-    <script src="js/script.js" type="module"></script>
+    <script src="src/script.ts" type="module"></script>
   </body>
 </html>

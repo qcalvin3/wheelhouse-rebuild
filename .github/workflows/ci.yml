@@ -31,3 +31,10 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+      # Runs the same data check as the page, so a wrong price, date or
+      # setting in services.ts fails here instead of reaching customers
+      - name: Check the service data
+        run: |
+          npx vite build --ssr scripts/check-data.ts --outDir scripts-build --emptyOutDir
+          node scripts-build/check-data.js

@@ -33,6 +33,23 @@ A service is therefore: an id, a name, a short summary for its card, a longer ex
 | **Stock items are separate from services.**                                                                                                                                                            | Helmets and locks appearing as bookable jobs, or in the service dropdown.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | **Opening days, opening hours, the storage fee and the price age limit are shop settings in the same file.**                                                                                           | The hours in the hero, the form note and the drop-off list disagreeing after one of them is changed. All of them now come from one place.                                                                                                                                                                                                                                                                                                                                                                                           |
 
+### Where something may be missing, and where it may not
+
+| Allowed to be missing                                                          | Why                                                                                               |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| **A price, until Kwame confirms it.** It is `"not confirmed"`, with no number. | We don't know today's prices. A missing price shows "Ask Kwame for today's price", never a guess. |
+| **Any price or date on an after-inspection job.** Both are typed `never`.      | There is no price until Kwame has seen the bike.                                                  |
+| **The drop-off day.** "Not sure yet" is one of the choices.                    | Customers can still walk in without booking a day.                                                |
+| **The bike type, on anything except brakes and gears.**                        | It doesn't change the price, so asking would only slow the customer down.                         |
+
+| Refused to be missing                                                   | What would happen otherwise                                                                    |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **The kind of pricing, on every service.**                              | The card couldn't tell whether to show a number or ask the customer to check with Kwame.       |
+| **Both bike prices, once a bike-dependent price is confirmed.**         | A mountain bike owner would only see the standard price.                                       |
+| **The date, whenever a price has a number.**                            | An old price could look confirmed forever.                                                     |
+| **A name, summary, explanation, photo and alt text, on every service.** | An empty card, a blank entry in the repairs section, or a photo screen readers can't describe. |
+| **The bike type, on a brake or gear request.**                          | Kwame couldn't tell which of the two prices the customer saw.                                  |
+
 ### What the types cannot catch, and what happens then
 
 Some rules cannot be written as types, so `src/data/check.ts` checks them when the page loads:
@@ -56,13 +73,13 @@ We were strict where a mistake reaches a customer as a wrong expectation: the ki
 
 We were deliberately permissive where being strict would cost more than it saves:
 
-| Permissive on purpose                                                                             | Why                                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Names, summaries and explanations are plain text.** Only empty and placeholder text is refused. | The wording is Kwame's. Any rule about content would stop him saying something true in his own words.                                                                                 |
-| **Prices are plain numbers in the type.** "Whole and above 0" is checked when the page loads.     | TypeScript has no type for "a whole number above 0". Faking one with type tricks would make every price edit harder for no extra safety, because the runtime check catches it anyway. |
-| **`IsoDate` only checks the shape `number-number-number`.**                                       | The type catches "10 Dec" or a missing date while typing. Whether the date is real is checked at runtime, where it can be checked properly.                                           |
-| **`openDays` can be any days of the week.**                                                       | Kwame might close on Saturdays one month. That is a real change the data should allow without a developer.                                                                            |
-| **"Standard" covers road, hybrid, BMX and kids' bikes.**                                          | That is how Kwame prices them. Splitting them into separate types would mean four prices he does not actually charge differently. The services section says what "standard" means.    |
+| Permissive on purpose                                                                                   | Why                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Names, summaries and explanations are plain text.** Only empty and placeholder text is refused.       | The wording is Kwame's. Any rule about content would stop him saying something true in his own words.                                                                                                                                        |
+| **Prices are plain numbers in the type.** "Whole and above 0" is checked when the page loads and in CI. | TypeScript has no type for "a whole number above 0". Faking one with type tricks would make every price edit harder for no extra safety, because the runtime check catches it anyway.                                                        |
+| **`IsoDate` only checks the shape `number-number-number`.**                                             | The type catches "10 Dec" or a missing date while typing. Whether the date is real is checked at runtime, where it can be checked properly.                                                                                                  |
+| **`openDays` can be any days of the week.**                                                             | Kwame might close on Saturdays one month. That is a real change the data should allow without a developer.                                                                                                                                   |
+| **"Standard" covers road, hybrid, BMX and kids' bikes.**                                                | It is our reading of the brief, where some jobs are "fixed-price only for certain kinds of bike and go up for others". Splitting them would mean four prices nobody has said are different. The services section says what "standard" means. |
 
 ### What we knowingly still allow
 
@@ -73,6 +90,7 @@ These are known and accepted for now, not missed:
 - **The drop-off list does not know about public holidays**, so Christmas Day can be picked. There is no holiday data yet.
 - **Without JavaScript, the page shows no services, prices or form.** We chose one source of truth over a no-JavaScript fallback: if the script fails, the visitor sees no services, prices or hours and can't send the form. Notes in a `<noscript>` element give the phone number and WhatsApp link instead. Keeping a hand-written copy in the HTML would bring back the problem this work removes. The better alternative, now that there is a build step, would be to write the services into the HTML at build time from the same data, so the page also works without JavaScript. We haven't built that yet.
 - **GitHub turns scheduled workflows off after 60 days with no activity** in a public repository, so the weekly reminder could stop without anyone noticing. If that happens, the page still fails safely: out-of-date prices show "Ask Kwame for today's price".
+- **Which kind each job is, and what "standard" covers, are our reading** of the brief and the old page. Kwame should confirm them along with the prices. If brakes cost the same on every bike, that job moves from `dependsOnBike` to `fixed`, which is one edit to the data.
 - **The repair explanations are drafts** written from the service descriptions. Kwame gives these explanations to customers every day, and his own words should replace ours.
 
 ## 4. The two improvements

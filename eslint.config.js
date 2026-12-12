@@ -8,8 +8,9 @@ export default [
     ignores: ["dist/**", "node_modules/**", "scripts-build/**"],
   },
   js.configs.recommended,
-  // TypeScript rules only for .ts files; plain .js keeps the rules above
-  ...tseslint.configs.recommended.map((config) => ({
+  // TypeScript rules only for .ts files (the strict set, which also refuses
+  // `any` and `!` without a reason); plain .js keeps the rules above
+  ...tseslint.configs.strict.map((config) => ({
     ...config,
     files: ["**/*.ts"],
   })),

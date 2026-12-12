@@ -63,6 +63,8 @@ describe("jobDetails", () => {
 export const impossible: Job[] = [
   // @ts-expect-error -- a brake or gear job must name the bike
   { kind: "dependsOnBike", price: "GH₵ 150" },
+  // @ts-expect-error -- a job priced after inspection can't show a number
+  { kind: "afterInspection", price: "GH₵ 350" },
   // @ts-expect-error -- a fixed-price job can't carry a bike
   { kind: "fixed", bike: "mountain", price: "GH₵ 80" },
   // @ts-expect-error -- "Something else" has no price to show

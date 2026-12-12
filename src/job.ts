@@ -1,7 +1,7 @@
 // Improvement C (Emmanuel): the price follows the request. This file is the
 // typed core, with no page code, so it can be tested on its own: which job
 // the customer picked, and what Kwame's email says about it.
-import { describePrice } from "./data/describe-price";
+import { AFTER_INSPECTION_TEXT, describePrice } from "./data/describe-price";
 import { services, settings } from "./data/services";
 import { BIKE_TYPES, type BikeType, type IsoDate } from "./data/types";
 import { isServiceId, SOMETHING_ELSE } from "./service-choice";
@@ -25,9 +25,13 @@ export type Job =
       readonly bike: BikeType;
       readonly price: string;
     }
-  | { readonly kind: "fixed" | "afterInspection"; readonly price: string }
+  | { readonly kind: "fixed"; readonly price: string }
+  // No number exists for these jobs, so the only allowed words are the card's
+  | {
+      readonly kind: "afterInspection";
+      readonly price: typeof AFTER_INSPECTION_TEXT;
+    }
   | { readonly kind: "somethingElse" };
-
 // The job for a dropdown choice and a bike choice, or null when there isn't
 // one yet: nothing picked, or brakes or gears with no bike chosen
 export const jobFor = (
@@ -40,6 +44,9 @@ export const jobFor = (
   }
   const service = services[choice];
   const { kind } = service.pricing;
+  if (kind === "afterInspection") {
+    return { kind, price: AFTER_INSPECTION_TEXT };
+  }
   if (kind === "dependsOnBike") {
     const bike = toBikeType(bikeChoice);
     if (!bike) {

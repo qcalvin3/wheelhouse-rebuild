@@ -34,25 +34,30 @@ if (smsButton && isTouchScreen) {
 // === Links that start a request for a service ("Ask for a quote") ===
 // Without JavaScript they just jump to the form. With it, they also pick
 // the service and put the cursor where the customer types next.
-for (const link of document.querySelectorAll<HTMLAnchorElement>(
-  "a[data-service]"
-)) {
-  link.addEventListener("click", (event) => {
-    // The browser's own jump to #request runs after this handler and was
-    // undoing the focus, so the jump is done here instead, in the right order
-    event.preventDefault();
-    // If the confirmation view is showing, bring the form back first
-    sentView.hidden = true;
-    requestForm.hidden = false;
-    fields.service.value = link.dataset.service ?? "";
-    // Setting .value doesn't fire "change", so announce it: the price line
-    // and the bike field listen for it
-    fields.service.dispatchEvent(new Event("change"));
-    clearError(fields.service);
-    history.pushState(null, "", link.hash);
-    // Centre the message box itself: on a phone the section top leaves it
-    // below the screen
-    fields.message.scrollIntoView({ block: "center" });
-    fields.message.focus({ preventScroll: true });
-  });
-}
+// One listener on the whole page, so it works for links added at any time
+// (the cards and the repairs section draw theirs from the data), whichever
+// file runs first. The click can land on text, which isn't an Element
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  const link =
+    target instanceof Element ? target.closest("a[data-service]") : null;
+  if (!(link instanceof HTMLAnchorElement)) {
+    return;
+  }
+  // The browser's own jump to #request runs after this handler and was
+  // undoing the focus, so the jump is done here instead, in the right order
+  event.preventDefault();
+  // If the confirmation view is showing, bring the form back first
+  sentView.hidden = true;
+  requestForm.hidden = false;
+  fields.service.value = link.dataset.service ?? "";
+  // Setting .value doesn't fire "change", so announce it: the price line
+  // and the bike field listen for it
+  fields.service.dispatchEvent(new Event("change"));
+  clearError(fields.service);
+  history.pushState(null, "", link.hash);
+  // Centre the message box itself: on a phone the section top leaves it
+  // below the screen
+  fields.message.scrollIntoView({ block: "center" });
+  fields.message.focus({ preventScroll: true });
+});

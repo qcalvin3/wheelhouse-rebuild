@@ -1,8 +1,7 @@
 // The "Services and prices" cards, drawn from the service data so each price
-// is written in one place. script.ts loads this before form-shortcuts, which
-// wires up the "Ask for a quote" links these cards contain.
+// is written in one place. Their "Ask for a quote" links are wired up in
+// form-shortcuts.ts.
 import { services, settings } from "./data/services";
-import { checkData } from "./data/check";
 import {
   describePrice,
   STALE_TEXT,
@@ -11,18 +10,7 @@ import {
 import { BIKE_TYPES } from "./data/types";
 import type { IsoDate, Service } from "./data/types";
 import { getElement } from "./form-elements";
-
-const isIsoDate = (value: string): value is IsoDate =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value);
-
-// Today in Ghana, which is on UTC all year
-const todayInGhana = (): IsoDate => {
-  const today = new Date().toISOString().slice(0, 10);
-  if (!isIsoDate(today)) {
-    throw new Error(`Unexpected date format: ${today}`);
-  }
-  return today;
-};
+import { dataBrokenAtLoad, today } from "./page-data";
 
 // The words that stand in for a price are shown plainly, not as a price
 const isNote = (text: string): boolean =>
@@ -73,19 +61,10 @@ const makeCard = (service: Service, priceLines: string[]): HTMLLIElement => {
   return card;
 };
 
-// Exported so the request form's price line (price-line.ts) follows the same
-// date and the same "data has a problem" rule as these cards
-export const today = todayInGhana();
-export const problems = checkData(services, settings, today);
-for (const problem of problems) {
-  // eslint-disable-next-line no-console -- data mistakes must be visible to whoever edits services.ts
-  console.error(`Service data: ${problem}`);
-}
-
 // A wrong price is worse than no price: if the data has any problem, priced
 // jobs ask the customer to check with Kwame instead of showing a number
 const priceFor = (service: Service): string[] => {
-  if (problems.length > 0) {
+  if (dataBrokenAtLoad) {
     return [
       service.pricing.kind === "afterInspection"
         ? AFTER_INSPECTION_TEXT
@@ -124,7 +103,7 @@ const oldestCheck = (): IsoDate | undefined => {
 };
 
 const oldest = oldestCheck();
-if (problems.length === 0 && oldest) {
+if (!dataBrokenAtLoad && oldest) {
   const updatedLine = getElement<HTMLParagraphElement>("#prices-updated");
   const date = new Date(oldest).toLocaleDateString("en-GB", {
     day: "numeric",

@@ -15,7 +15,7 @@ import {
   getElement,
 } from "./form-elements";
 import { jobDetails, type JobDetail } from "./job";
-import { pickedJob } from "./price-line";
+import { pickedJob } from "./picked-job";
 import { fillFromSaved } from "./returning-customers";
 import { serviceNameFor } from "./service-options";
 

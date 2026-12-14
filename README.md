@@ -2,7 +2,7 @@
 
 A rebuilt one-page website for Wheelhouse Bike Repair, Kwame's bike repair workshop in Adum, Kumasi. It's built mobile-first in plain HTML, CSS and TypeScript, and checked against WCAG 2.2 level AA.
 
-> **Not ready for real customers yet.** The photos are placeholders: their licences aren't confirmed, and the hero is AI-generated. The phone numbers and email are the brief's placeholders too. All of these need replacing with Kwame's own before the site is used for his business.
+> **Not ready for real customers yet.** The photos are placeholders: their licences aren't confirmed, and the hero is AI-generated. The phone numbers and email are the brief's placeholders too. All of these need replacing with Kwame's own before the site is used for his business. No prices are confirmed yet either, so every priced card says "Ask Kwame for today's price" until he confirms them in `src/data/services.ts`. The live site is a demo of this work, not Kwame's real site.
 
 **Live site:** https://qcalvin3.github.io/wheelhouse-rebuild/
 
@@ -19,7 +19,7 @@ npm install    # installs the tools and switches on the pre-commit hook
 npm run dev    # starts a local server; open the address it prints
 ```
 
-> **Don't open `index.html` by double-clicking it.** The script is loaded as a module, and browsers block modules from `file://`, so the menu, the form's checks and the SMS button won't work. Use `npm run dev`, or `npm run preview` after a build.
+> **Don't open `index.html` by double-clicking it.** The script is loaded as a module, and browsers block modules from `file://`, so nothing the script draws appears: no services, prices, repairs or opening hours, and the menu and the form's checks won't work either. Use `npm run dev`, or `npm run preview` after a build.
 
 | Command                | What it does                                                           |
 | ---------------------- | ---------------------------------------------------------------------- |
@@ -59,6 +59,7 @@ docs/ee04/          EE04 write-up, and before and after screenshots
 docs/ee05/          EE05 write-up: how the data is described, and why
 package.json        scripts, tool versions and lint-staged (what the pre-commit hook checks)
 vite.config.js      Vite settings (base: './' keeps built links relative)
+tsconfig.json       TypeScript settings: strict checks for src/ and scripts/
 eslint.config.js    ESLint rules
 .prettierrc.json    Prettier style rules (.prettierignore lists what it skips)
 .gitattributes      keeps LF line endings on every machine

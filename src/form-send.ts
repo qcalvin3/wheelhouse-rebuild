@@ -6,7 +6,7 @@ import { hideFailure, setSending, showSent, showFailed } from "./form-messages";
 import { saveCustomer } from "./returning-customers";
 import { serviceNameFor } from "./service-options";
 import { jobDetails } from "./job";
-import { pickedJob } from "./price-line";
+import { pickedJob } from "./picked-job";
 
 // Characters that can't be misread when said aloud or written down:
 // no 0 or O, no 1, I or L

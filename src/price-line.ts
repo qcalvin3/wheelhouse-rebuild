@@ -6,18 +6,11 @@ import { AFTER_INSPECTION_TEXT } from "./data/describe-price";
 import { BIKE_TYPES } from "./data/types";
 import { clearError } from "./form-checks";
 import { bikeField, fields, priceLine, requestForm } from "./form-elements";
-import { BIKE_NAMES, jobFor, priceWords, toBikeType, type Job } from "./job";
-import { problems, today } from "./service-cards";
+import { BIKE_NAMES, priceWords, toBikeType } from "./job";
+import { dataBrokenAtLoad, today } from "./page-data";
 import { isServiceId, SOMETHING_ELSE } from "./service-choice";
 
 const NO_SERVICE_TEXT = "Pick a service to see its price.";
-
-// The same rule as the cards: if the data has a problem, no number is shown
-const dataHasProblems = problems.length > 0;
-
-// The job picked in the form right now (the rules are in job.ts)
-export const pickedJob = (): Job | null =>
-  jobFor(fields.service.value, fields.bike.value, today, dataHasProblems);
 
 const showPrice = (words: string): void => {
   const price = document.createElement("strong");
@@ -39,7 +32,7 @@ const update = (): void => {
 
   if (service) {
     const bike = toBikeType(fields.bike.value);
-    showPrice(priceWords(service, today, dataHasProblems, bike));
+    showPrice(priceWords(service, today, dataBrokenAtLoad, bike));
   } else if (choice === SOMETHING_ELSE) {
     showPrice(AFTER_INSPECTION_TEXT);
   } else {

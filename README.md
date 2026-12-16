@@ -26,7 +26,7 @@ npm run dev    # starts a local server; open the address it prints
 | `npm run build`        | Builds the final site into `dist/`                                     |
 | `npm run preview`      | Serves the built site so you can check it before release               |
 | `npm run typecheck`    | Checks the TypeScript types without building (`build` runs this first) |
-| `npm test`             | Runs the unit tests (Vitest)                                           |
+| `npm test`             | Runs the unit tests (Jest) in random order                             |
 | `npm run lint`         | Checks the code for likely bugs (ESLint with typescript-eslint)        |
 | `npm run format`       | Formats every file to the shared style (Prettier)                      |
 | `npm run format:check` | Reports formatting problems without changing anything (CI runs this)   |

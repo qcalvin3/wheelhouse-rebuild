@@ -124,7 +124,7 @@ Because `npm` writes caret ranges (`^`) in `package.json` by default (allowing a
 
 ### `package.json` and `npm` scripts
 
-- **What it does:** Declares all tooling under exact-pinned `devDependencies` (`"type": "module"` for ES module configs and `"engines": { "node": ">=22" }` for Node runtime checks) and exposes one shared set of commands: `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm run lint:fix`, `npm run format`, `npm run format:check`, `npm run typecheck`, and `npm test` (Vitest unit tests).
+- **What it does:** Declares all tooling under exact-pinned `devDependencies` (`"type": "module"` for ES module configs and `"engines": { "node": ">=22" }` for Node runtime checks) and exposes one shared set of commands: `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm run lint:fix`, `npm run format`, `npm run format:check`, `npm run typecheck`, and `npm test` (Jest unit tests, run in random order).
 - **What goes wrong without it:** Every subsequent tool (Vite, ESLint, Prettier, Husky, and GitHub Actions) hangs off `package.json`. Without shared scripts, a new developer needs verbal instructions to run checks, and local runs drift from CI runs.
 
 ### Vite (`vite.config.js` and `<script type="module">` in `index.html`)

@@ -37,19 +37,19 @@ describe("describePrice", () => {
     expect(describePrice(unconfirmed, TODAY, settings)).toBe(STALE_TEXT);
   });
 
-  it("shows a confirmed fixed price", () => {
-    expect(describePrice(tuneUp, TODAY, settings)).toBe("GH₵ 80");
+  it("shows a confirmed fixed price as a starting price", () => {
+    expect(describePrice(tuneUp, TODAY, settings)).toBe("From GH₵ 80");
   });
 
   it("shows every bike's price on a card", () => {
     expect(describePrice(brakes, TODAY, settings)).toBe(
-      "GH₵ 120 standard · GH₵ 150 mountain"
+      "From GH₵ 120 standard · From GH₵ 150 mountain"
     );
   });
 
   it("shows one price once the bike type is known", () => {
     expect(describePrice(brakes, TODAY, settings, "mountain")).toBe(
-      "GH₵ 150 (mountain bike)"
+      "From GH₵ 150 (mountain bike)"
     );
   });
 

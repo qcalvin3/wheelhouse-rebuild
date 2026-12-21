@@ -76,7 +76,7 @@ describe("describePrice", () => {
       ...tuneUp,
       pricing: { ...tuneUp.pricing, checkedOn: "2026-10-10" },
     } as const;
-    expect(describePrice(day60, TODAY, sixtyDays)).toContain("GH₵ 80");
+    expect(describePrice(day60, TODAY, sixtyDays)).toMatch(/GH₵ 80$/);
     expect(describePrice(day61, TODAY, sixtyDays)).toBe(STALE_TEXT);
   });
 });

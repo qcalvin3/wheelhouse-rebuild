@@ -42,24 +42,27 @@ To settle it, Kwame can check two things: the "Price shown" line in that custome
 
 ## 2. My tests on Calvin's code
 
-All five tests below are new, and written by me. The tests that were already in the project are unchanged.
+All six tests below are new, and written by me. The tests that were already in the project are unchanged.
 
-| Test                                                                           | File                                   | What it checks                                                                                                                             |
-| ------------------------------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| keeps a price on its 60th day and hides it on the 61st                         | `src/data/describe-price.test.ts`      | a price disappears exactly when the 60-day rule says, not a day early or late                                                              |
-| only offers days the shop is open                                              | `src/dropoff-days.test.ts` (new)       | a customer is never offered a day the shop is shut                                                                                         |
-| starts today until closing time, and tomorrow from then on                     | `src/dropoff-days.test.ts` (new)       | nobody can pick today once Kwame has closed                                                                                                |
-| never put a number on a job Kwame prices after inspection                      | `src/service-cards.test.ts` (new)      | the full rebuild and custom build cards say "Kwame prices this once he has seen what's needed" and offer "Ask for a quote", never a number |
-| lists every priced job that needs Kwame, and never one priced after inspection | `scripts/price-reminder.test.ts` (new) | the Monday reminder lists each price to confirm, and never a rebuild or custom build                                                       |
+| Test                                                                   | File                                   | What it checks                                                                                                                                          |
+| ---------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| keeps a price on its 60th day and hides it on the 61st                 | `src/data/describe-price.test.ts`      | a price disappears exactly when the 60-day rule says, not a day early or late                                                                           |
+| only offers days the shop is open                                      | `src/dropoff-days.test.ts` (new)       | a customer is never offered a day the shop is shut                                                                                                      |
+| offers today a minute before closing time                              | `src/dropoff-days.test.ts` (new)       | a customer can still pick today until Kwame closes                                                                                                      |
+| starts from tomorrow at closing time                                   | `src/dropoff-days.test.ts` (new)       | nobody can pick today once Kwame has closed                                                                                                             |
+| never put a number on a job Kwame prices after inspection              | `src/service-cards.test.ts` (new)      | the full rebuild and custom build cards say "Kwame prices this once he has seen what's needed" and offer "Ask for a quote", never a number              |
+| lists a price two weeks before it goes, and not one that's still fresh | `scripts/price-reminder.test.ts` (new) | the Monday reminder warns Kwame two weeks before a price disappears and lists unconfirmed prices, but leaves out fresh prices and after-inspection jobs |
 
-**Mocks.** The reminder test mocks two things outside the code: the clock (`Date.now`), so every price is due whatever Kwame confirms later, and `console.log`, which is how the script hands its text to GitHub. The other tests take their inputs directly and need no mock.
+**Mocks.** The reminder test mocks three things the script reads or writes: the clock (`Date.now`), Kwame's data (two prices confirmed on chosen dates, the rest as in `services.ts`), and `console.log`, which is how the script hands its text to GitHub. The other tests take their inputs directly and need no mock.
 
 **How I know each one would fail.** I broke Calvin's code on purpose, once per change, and each time one of these tests went red:
 
-- hiding a price a day early (`>=` instead of `>`), and keeping it a day late
-- offering a closed day, and still offering today at closing time
+- hiding a price a day early (`>=` instead of `>`), keeping it a day late, and showing 80 as 800
+- offering a closed day, still offering today at closing time, and dropping today before closing
 - changing the "Ask for a quote" link
-- the reminder skipping unconfirmed prices, and listing after-inspection jobs
+- the reminder listing every price whether due or not, checking today instead of two weeks ahead, warning one week ahead instead of two, skipping unconfirmed prices, and listing after-inspection jobs
+
+Calvin's review found two tests that stayed green when the code broke: the reminder, and a price dated today being refused. I reproduced his breaks, fixed both tests, and checked that they now fail.
 
 My investigation found no fault in the code itself (section 1), so there is no failing test followed by a fix.
 
@@ -81,8 +84,8 @@ My investigation found no fault in the code itself (section 1), so there is no f
 
 ## 4. My extra test
 
-**refuses a price dated in the future** (`src/data/check.test.ts`)
+**refuses a price dated in the future, but not one dated today** (`src/data/check.test.ts`)
 
-**What it protects:** Kwame typing the wrong year when he confirms a price. "2027-12-10" instead of "2026-12-10" is a real date, so the real-date check lets it through, and the 60-day rule would count it as fresh for over a year. Customers would keep seeing that price long after it should have been hidden. `checkData` refuses future dates, but no test checked that, so the check could be deleted without anyone noticing. I removed it on purpose, and this test failed.
+**What it protects:** Kwame typing the wrong year when he confirms a price. "2027-12-10" instead of "2026-12-10" is a real date, so the real-date check lets it through, and the 60-day rule would count it as fresh for over a year. Customers would keep seeing that price long after it should have been hidden. It also checks the other side: a price dated today, the date Kwame types every time he confirms one, must be accepted. If today were refused, `checkData` would flag it and every price on the site would be hidden. I removed the future-date check, and separately made it refuse today: both turned this test red.
 
 **Why it was worth adding:** Kwame now updates prices himself, so a mistyped date is one of the likeliest mistakes. This one would quietly undo the 60-day rule that keeps old prices off the site, and neither of us had covered it.

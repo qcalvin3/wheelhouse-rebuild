@@ -65,4 +65,18 @@ describe("describePrice", () => {
     } as const;
     expect(describePrice(unreadable, TODAY, settings)).toBe(STALE_TEXT);
   });
+
+  it("keeps a price on its 60th day and hides it on the 61st", () => {
+    const sixtyDays = { ...settings, priceStaleAfterDays: 60 };
+    const day60 = {
+      ...tuneUp,
+      pricing: { ...tuneUp.pricing, checkedOn: "2026-10-11" },
+    } as const;
+    const day61 = {
+      ...tuneUp,
+      pricing: { ...tuneUp.pricing, checkedOn: "2026-10-10" },
+    } as const;
+    expect(describePrice(day60, TODAY, sixtyDays)).toBe("GH₵ 80");
+    expect(describePrice(day61, TODAY, sixtyDays)).toBe(STALE_TEXT);
+  });
 });

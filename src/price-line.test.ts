@@ -66,12 +66,15 @@ describe("price line", () => {
     pick(fields.service, "tune-up");
 
     expect(priceLine.textContent).toBe("Price: From GH₵ 80");
+    expect(priceLine.hidden).toBe(false);
+    expect(bikeField.hidden).toBe(true);
   });
 
   it("asks which bike once brakes are picked", () => {
     pick(fields.service, "brake-overhaul");
 
     expect(bikeField.hidden).toBe(false);
+    expect(fields.bike.disabled).toBe(false);
   });
 
   it("shows only the chosen bike's price", () => {

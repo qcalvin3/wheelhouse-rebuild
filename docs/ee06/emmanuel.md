@@ -1,3 +1,5 @@
+# EE06: Emmanuel's write-up
+
 ## 1. Investigation: did the site show a firm price?
 
 ### What the customer reported
@@ -40,7 +42,7 @@ To settle it, Kwame can check two things: the "Price shown" line in that custome
 
 ## 2. My tests on Calvin's code
 
-All five tests below are new in EE06 and written by me. The 13 EE05 tests are unchanged.
+All five tests below are new, and written by me. The tests that were already in the project are unchanged.
 
 | Test                                                                           | File                                   | What it checks                                                                                                                             |
 | ------------------------------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |

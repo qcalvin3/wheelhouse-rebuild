@@ -50,6 +50,14 @@ export default [
     },
   },
   {
+    // Jest set-up files: CommonJS, run by Node inside jsdom
+    files: ["test/**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
+  {
     files: ["*.config.js"],
     languageOptions: {
       ecmaVersion: "latest",

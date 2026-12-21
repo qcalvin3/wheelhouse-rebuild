@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@jest/globals";
 import {
   AFTER_INSPECTION_TEXT,
   describePrice,
@@ -37,19 +37,19 @@ describe("describePrice", () => {
     expect(describePrice(unconfirmed, TODAY, settings)).toBe(STALE_TEXT);
   });
 
-  it("shows a confirmed fixed price", () => {
-    expect(describePrice(tuneUp, TODAY, settings)).toBe("GH₵ 80");
+  it("shows a confirmed fixed price as a starting price", () => {
+    expect(describePrice(tuneUp, TODAY, settings)).toBe("From GH₵ 80");
   });
 
   it("shows every bike's price on a card", () => {
     expect(describePrice(brakes, TODAY, settings)).toBe(
-      "GH₵ 120 standard · GH₵ 150 mountain"
+      "From GH₵ 120 standard · From GH₵ 150 mountain"
     );
   });
 
   it("shows one price once the bike type is known", () => {
     expect(describePrice(brakes, TODAY, settings, "mountain")).toBe(
-      "GH₵ 150 (mountain bike)"
+      "From GH₵ 150 (mountain bike)"
     );
   });
 
@@ -64,5 +64,19 @@ describe("describePrice", () => {
       pricing: { ...tuneUp.pricing, checkedOn: "2026-13-45" },
     } as const;
     expect(describePrice(unreadable, TODAY, settings)).toBe(STALE_TEXT);
+  });
+
+  it("keeps a price on its 60th day and hides it on the 61st", () => {
+    const sixtyDays = { ...settings, priceStaleAfterDays: 60 };
+    const day60 = {
+      ...tuneUp,
+      pricing: { ...tuneUp.pricing, checkedOn: "2026-10-11" },
+    } as const;
+    const day61 = {
+      ...tuneUp,
+      pricing: { ...tuneUp.pricing, checkedOn: "2026-10-10" },
+    } as const;
+    expect(describePrice(day60, TODAY, sixtyDays)).toMatch(/GH₵ 80$/);
+    expect(describePrice(day61, TODAY, sixtyDays)).toBe(STALE_TEXT);
   });
 });

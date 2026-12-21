@@ -1,13 +1,32 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@jest/globals";
 import {
   AFTER_INSPECTION_TEXT,
   describePrice,
   STALE_TEXT,
 } from "./data/describe-price";
 import { services, settings } from "./data/services";
-import { jobDetails, jobFor, type Job } from "./job";
+import { jobDetails, jobFor, priceWords, toBikeType, type Job } from "./job";
 
 const TODAY = "2026-12-10";
+
+// Prices as Kwame confirms them himself, so these tests don't depend on
+// what is confirmed in services.ts today
+const tuneUp = {
+  ...services["tune-up"],
+  pricing: { kind: "fixed", cedis: 80, checkedOn: TODAY },
+} as const;
+const rebuild = {
+  ...services["full-rebuild"],
+  pricing: { kind: "afterInspection" },
+} as const;
+const brakes = {
+  ...services["brake-overhaul"],
+  pricing: {
+    kind: "dependsOnBike",
+    cedis: { standard: 120, mountain: 150 },
+    checkedOn: TODAY,
+  },
+} as const;
 
 // What the card would say for a service, so these tests follow the data:
 // confirming a price in services.ts changes both sides together
@@ -60,7 +79,59 @@ describe("jobFor", () => {
   });
 });
 
+describe("priceWords", () => {
+  // The EE06 complaint: a confirmed price read as firm, and Kwame charged
+  // more once the bike was open. His prices are starting prices
+  it("shows a confirmed price as a starting price, not a firm one", () => {
+    const words = priceWords(tuneUp, TODAY, false);
+
+    expect(words).toBe("From GH₵ 80");
+  });
+
+  it("shows the chosen bike's confirmed price as a starting price", () => {
+    const words = priceWords(brakes, TODAY, false, "mountain");
+
+    expect(words).toBe("From GH₵ 150 (mountain bike)");
+  });
+
+  it("says 'Ask Kwame' for a confirmed price when the data has a problem", () => {
+    const words = priceWords(tuneUp, TODAY, true);
+
+    expect(words).toBe(STALE_TEXT);
+  });
+
+  it("keeps a rebuild's own words when the data has a problem", () => {
+    const words = priceWords(rebuild, TODAY, true);
+
+    expect(words).toBe(AFTER_INSPECTION_TEXT);
+  });
+});
+
+describe("toBikeType", () => {
+  it("accepts only the two bike types, spelled as the form sends them", () => {
+    const results = ["standard", "mountain", "Mountain", "bmx", ""].map(
+      toBikeType
+    );
+
+    expect(results).toEqual([
+      "standard",
+      "mountain",
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+});
+
 describe("jobDetails", () => {
+  it("gives a fixed-price job a price line and no bike line", () => {
+    const details = jobDetails({ kind: "fixed", price: "From GH₵ 80" });
+
+    expect(details).toEqual([
+      { key: "price shown", label: "Price shown", value: "From GH₵ 80" },
+    ]);
+  });
+
   it("names the bike and the price for brakes or gears", () => {
     const job: Job = {
       kind: "dependsOnBike",

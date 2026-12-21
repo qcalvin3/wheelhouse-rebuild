@@ -36,4 +36,30 @@ describe("checkData", () => {
       ])
     );
   });
+
+  it("refuses a price dated in the future, but not one dated today", () => {
+    // A year typed wrong (2027 for 2026) is still a real date. Without this
+    // check the card would show that price for over a year, not 60 days.
+    // Today is the date Kwame types every time he confirms a price
+    const typo = {
+      ...services,
+      "tune-up": {
+        ...services["tune-up"],
+        pricing: { kind: "fixed", cedis: 80, checkedOn: "2027-12-10" },
+      },
+    } as const;
+    const confirmedToday = {
+      ...services,
+      "tune-up": {
+        ...services["tune-up"],
+        pricing: { kind: "fixed", cedis: 80, checkedOn: TODAY },
+      },
+    } as const;
+    expect(checkData(typo, settings, TODAY)).toContain(
+      'Service "tune-up" checkedOn is in the future: "2027-12-10"'
+    );
+    expect(checkData(confirmedToday, settings, TODAY)).not.toContain(
+      `Service "tune-up" checkedOn is in the future: "${TODAY}"`
+    );
+  });
 });

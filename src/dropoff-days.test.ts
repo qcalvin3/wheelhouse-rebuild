@@ -16,12 +16,16 @@ describe("nextOpenDays", () => {
     }
   });
 
-  it("starts today until closing time, and tomorrow from then on", () => {
+  it("offers today a minute before closing time", () => {
     const closing = new Date(`${MONDAY}T${settings.closes}:00Z`);
     const minuteBefore = new Date(closing.getTime() - 60 * 1000);
     expect(nextOpenDays(minuteBefore)[0]?.toISOString()).toBe(
       `${MONDAY}T00:00:00.000Z`
     );
+  });
+
+  it("starts from tomorrow at closing time", () => {
+    const closing = new Date(`${MONDAY}T${settings.closes}:00Z`);
     expect(nextOpenDays(closing)[0]?.toISOString()).toBe(
       "2026-12-15T00:00:00.000Z"
     );

@@ -5,9 +5,24 @@ import {
   STALE_TEXT,
 } from "./data/describe-price";
 import { services, settings } from "./data/services";
-import { jobDetails, jobFor, type Job } from "./job";
+import { jobDetails, jobFor, priceWords, type Job } from "./job";
 
 const TODAY = "2026-12-10";
+
+// Prices as Kwame confirms them himself, so these tests don't depend on
+// what is confirmed in services.ts today
+const tuneUp = {
+  ...services["tune-up"],
+  pricing: { kind: "fixed", cedis: 80, checkedOn: TODAY },
+} as const;
+const brakes = {
+  ...services["brake-overhaul"],
+  pricing: {
+    kind: "dependsOnBike",
+    cedis: { standard: 120, mountain: 150 },
+    checkedOn: TODAY,
+  },
+} as const;
 
 // What the card would say for a service, so these tests follow the data:
 // confirming a price in services.ts changes both sides together
@@ -57,6 +72,22 @@ describe("jobFor", () => {
     });
     expect(jobFor("", "", TODAY, false)).toBeNull();
     expect(jobFor("constructor", "", TODAY, false)).toBeNull();
+  });
+});
+
+describe("priceWords", () => {
+  // The EE06 complaint: a confirmed price read as firm, and Kwame charged
+  // more once the bike was open. His prices are starting prices
+  it("shows a confirmed price as a starting price, not a firm one", () => {
+    const words = priceWords(tuneUp, TODAY, false);
+
+    expect(words).toBe("From GH₵ 80");
+  });
+
+  it("shows the chosen bike's confirmed price as a starting price", () => {
+    const words = priceWords(brakes, TODAY, false, "mountain");
+
+    expect(words).toBe("From GH₵ 150 (mountain bike)");
   });
 });
 

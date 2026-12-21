@@ -59,3 +59,73 @@ For this one customer, I can't show that the live site misled him, because no co
 Kwame can settle it from his inbox. A request sent since 14 December has a "Price shown" line saying exactly what the form showed the customer. If this customer's request has no such line, he used the old site, which said "From".
 
 Emma looked into the same report and reached "not settled yet". We agree on what the site does. We differ on whether showing a starting price as firm is a fault, or a decision for Kwame. I think Kwame has already decided, in his old site's wording.
+
+## 2. The fault: failing test first, then the fix
+
+1. `test(job): show a confirmed price as a starting price` adds two tests on Emma's `priceWords`, which feeds the form's price line and Kwame's email. Both failed: they expected "From GH₵ 80" and "From GH₵ 150 (mountain bike)", and got "GH₵ 80" and "GH₵ 150 (mountain bike)".
+2. `fix(prices): show confirmed prices as starting prices` makes `describePrice` put "From" in front of every confirmed price. It also updates three older expectations in `describe-price.test.ts` that spelled out the firm wording. After the fix, the tune-up card reads "From GH₵ 80", the form reads "Price: From GH₵ 80", and Kwame's email says "Price shown: From GH₵ 80".
+
+## 3. My tests on Emma's code
+
+Emma's part is improvement C, "the price follows the request": `src/job.ts`, `src/service-choice.ts` and `src/price-line.ts`. Mine is the data model and the rest of the page, which Emma tested.
+
+| Test                                                               | File                     | What it checks                                                                                         |
+| ------------------------------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| shows a confirmed price as a starting price, not a firm one        | `src/job.test.ts`        | a confirmed tune-up reads "From GH₵ 80" (the fault)                                                    |
+| shows the chosen bike's confirmed price as a starting price        | `src/job.test.ts`        | brakes for a mountain bike read "From GH₵ 150 (mountain bike)"                                         |
+| says 'Ask Kwame' for a confirmed price when the data has a problem | `src/job.test.ts`        | a problem anywhere in the data hides even a confirmed price                                            |
+| keeps a rebuild's own words when the data has a problem            | `src/job.test.ts`        | a rebuild says "Kwame prices this once he has seen what's needed", never "Ask Kwame for today's price" |
+| accepts only the two bike types, spelled as the form sends them    | `src/job.test.ts`        | "Mountain", "bmx" or nothing give no bike type                                                         |
+| gives a fixed-price job a price line and no bike line              | `src/job.test.ts`        | Kwame's email for a tune-up says what price was shown, and names no bike                               |
+| shows a confirmed price as a starting price                        | `src/price-line.test.ts` | the form's line reads "Price: From GH₵ 80"                                                             |
+| asks which bike once brakes are picked                             | `src/price-line.test.ts` | the bike question appears for brakes                                                                   |
+| shows only the chosen bike's price                                 | `src/price-line.test.ts` | with "Mountain bike" picked, only the mountain price shows                                             |
+| gives 'Something else' Kwame's words, not a number                 | `src/price-line.test.ts` | "Something else" never shows a price                                                                   |
+
+`price-line.test.ts` is an **integration test**: it runs `price-line.ts` on the real form, with `job.ts`, `describe-price.ts` and `service-options.ts` behind it.
+
+**Mocks.** It replaces two things from outside Emma's code, and nothing inside it:
+
+- `page-data.ts`: the day the page loaded, and whether the data check passed.
+- `services.ts`: Kwame's data, with two prices confirmed as he would enter them.
+
+**How I know each test would fail.** I broke Emma's code on purpose, one change at a time, and ran the suite each time:
+
+| The change                                            | Which of my tests went red                                                                                             |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `describePrice` writes "GH₵ 80" again, with no "From" | both "starting price" tests in `job.test.ts`, and the "starting price" and "chosen bike" tests in `price-line.test.ts` |
+| `priceWords` ignores a problem in the data            | "says 'Ask Kwame'…"                                                                                                    |
+| `priceWords` loses its after-inspection check         | "keeps a rebuild's own words…"                                                                                         |
+| `toBikeType` accepts any capitalisation               | "accepts only the two bike types…"                                                                                     |
+| `jobDetails` gives a fixed job no lines               | "gives a fixed-price job a price line…"                                                                                |
+| the price line drops its "Price: " label              | the three price line tests that read the line                                                                          |
+| the bike question is never shown                      | "asks which bike…"                                                                                                     |
+| the price line ignores the bike picked                | "shows only the chosen bike's price"                                                                                   |
+| "Something else" shows nothing                        | "gives 'Something else' Kwame's words…"                                                                                |
+
+One thing this showed about the tests already in the project: when I made `priceWords` ignore a problem in the data, Emma's earlier test "says 'Ask Kwame' for priced jobs when the data has a problem" stayed green. Every real price is unconfirmed, so it says "Ask Kwame" anyway. My test uses a confirmed price, so it can tell the difference.
+
+## 4. What my tests protect, and what they don't
+
+**They protect** how a confirmed price is worded in the form and in Kwame's email (always "From"), the data-problem rule, the bike question and its price, "Something else", and the price line after a sent request.
+
+**What could still break without any of my tests noticing:**
+
+- If `form-send.ts` stopped putting the "Price shown" line in Kwame's email, nothing here would notice. I test the lines `jobDetails` makes, not the email that is sent. That line is how Kwame can tell next time who had it wrong.
+- If a service card showed a confirmed price without "From", nothing here would notice. My tests check the words `describePrice` makes and the form's line, not the cards, and Emma's card test only covers jobs priced after inspection.
+- If `page-data.ts` changed the names it exports, nothing here would notice. TypeScript doesn't check what a `jest.mock` returns, so my mock would still hand `price-line.ts` the old names.
+- If Kwame decides some jobs really do have fixed prices, nothing here would notice that "From" is now wrong for them. My tests put "From" on every confirmed price, because that is Kwame's own wording today.
+- If the price line stopped being read out by screen readers (its `aria-live`), or broke the layout, nothing here would notice.
+- If a customer leaves the page open while Kwame changes a price, the tab keeps the old price until it is reloaded (check 10), and nothing here tests that.
+
+**The gap I would close first:** the "Price shown" line in Kwame's email. It is the only record of what a customer was shown, and it is what would have settled this complaint.
+
+## 5. My extra test
+
+**forgets the last job's price once a sent request resets the form** (`src/price-line.test.ts`)
+
+**What it protects:** after a confirmed send, `form-send.ts` resets the form, and "Send another request" brings back an empty form. Take a customer who books brakes for a mountain bike, then straight away books a second job, say a tune-up for another bike in the family. They must see "Pick a service to see its price.", not "Price: From GH₵ 150 (mountain bike)" beside an empty dropdown.
+
+`price-line.ts` only gets this right because it waits for the reset to finish (`setTimeout`) before updating. The test uses Jest's fake timers to run that wait.
+
+**Why it was worth adding:** neither of us had tested the price line at all before this week, and this path is easy to break without noticing. When I made the reset update the line straight away, or removed the reset listener, this test went red and every other test stayed green.

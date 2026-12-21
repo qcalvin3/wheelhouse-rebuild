@@ -16,6 +16,10 @@ export const AFTER_INSPECTION_TEXT =
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Kwame's prices are starting prices: some jobs cost more once the bike is
+// open, so a confirmed price always says "From", as his old site did
+const from = (cedis: number): string => `From GH₵ ${cedis}`;
+
 // True when a price hasn't been confirmed, was confirmed more than
 // priceStaleAfterDays ago, or has a date that can't be read. Either way the
 // page shows STALE_TEXT instead
@@ -51,7 +55,7 @@ export function describePrice(
       ) {
         return STALE_TEXT;
       }
-      return `GH₵ ${pricing.cedis}`;
+      return from(pricing.cedis);
     case "dependsOnBike": {
       if (
         pricing.checkedOn === "not confirmed" ||
@@ -61,8 +65,8 @@ export function describePrice(
       }
       const cedis = pricing.cedis;
       return bikeType
-        ? `GH₵ ${cedis[bikeType]} (${bikeType} bike)`
-        : BIKE_TYPES.map((type) => `GH₵ ${cedis[type]} ${type}`).join(" · ");
+        ? `${from(cedis[bikeType])} (${bikeType} bike)`
+        : BIKE_TYPES.map((type) => `${from(cedis[type])} ${type}`).join(" · ");
     }
     case "afterInspection":
       return AFTER_INSPECTION_TEXT;

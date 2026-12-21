@@ -2,7 +2,7 @@ import { createDefaultPreset } from "ts-jest";
 
 // Type-check the tests as they run, so a type mistake fails npm test
 const tsJestTransformCfg = createDefaultPreset({
-  tsconfig: { isolatedModules: false },
+  tsconfig: { isolatedModules: false, esModuleInterop: true },
 }).transform;
 
 /** @type {import("jest").Config} **/

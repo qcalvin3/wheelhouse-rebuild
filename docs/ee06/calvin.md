@@ -67,7 +67,7 @@ Emma looked into the same report and reached "not settled yet". We agree on what
 
 ## 3. My tests on Emma's code
 
-Emma's part is improvement C, "the price follows the request": `src/job.ts`, `src/service-choice.ts` and `src/price-line.ts`. Mine is the data model and the rest of the page, which Emma tested.
+Emma's part is the change that makes the price follow the request: picking a service and a bike shows that job's price in the form, and the request sent to Kwame includes the bike and the price shown. It lives in `src/job.ts`, `src/service-choice.ts` and `src/price-line.ts`. Mine is the data model and the rest of the page, which Emma tested.
 
 | Test                                                               | File                     | What it checks                                                                                         |
 | ------------------------------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------ |

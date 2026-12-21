@@ -60,3 +60,27 @@ All five tests below are new in EE06 and written by me. The 13 EE05 tests are un
 - the reminder skipping unconfirmed prices, and listing after-inspection jobs
 
 My investigation found no fault in the code itself (section 1), so there is no failing test followed by a fix.
+
+## 3. What my tests protect, and what they don't
+
+**They protect** the behaviours in section 2: when a price disappears, which drop-off days are offered, that after-inspection cards never show a number, and what the Monday reminder lists.
+
+**What could still break without any test noticing:**
+
+- If tyre, tune-up, brakes or gears can really cost more once the bike is open, nothing would notice. My tests check that the site shows the price it is given, not that the price is final. This is where the customer's complaint sits (section 1).
+- If a customer leaves the page open for days, nothing would notice that "today" is only worked out when the page loads (`page-data.ts`). A price could stay on screen past its 60 days until the page is reloaded.
+- If the "Prices last updated on…" line showed the wrong date, nothing would notice.
+- If the repairs section, the opening hours, the storage fee or the stock list showed the wrong text, nothing would notice. None of my tests open those parts of the page.
+- If the reminder stopped running on Mondays, or GitHub stopped opening the issue, nothing would notice. My test only checks the text the script prints.
+- If someone removed the data check from CI (`ci.yml`), nothing would notice.
+- If a price was dated in the future, for example 2027 typed for 2026, nothing would notice: `checkData` refuses it, but no test checked that. **My extra test (section 4) now covers this.**
+
+**The gap I would close first:** a page left open for days. It matches the brief's "a page they had open from days earlier", and it can keep showing a price after its 60 days.
+
+## 4. My extra test
+
+**refuses a price dated in the future** (`src/data/check.test.ts`)
+
+**What it protects:** Kwame typing the wrong year when he confirms a price. "2027-12-10" instead of "2026-12-10" is a real date, so the real-date check lets it through, and the 60-day rule would count it as fresh for over a year. Customers would keep seeing that price long after it should have been hidden. `checkData` refuses future dates, but no test checked that, so the check could be deleted without anyone noticing. I removed it on purpose, and this test failed.
+
+**Why it was worth adding:** Kwame now updates prices himself, so a mistyped date is one of the likeliest mistakes. This one would quietly undo the 60-day rule that keeps old prices off the site, and neither of us had covered it.

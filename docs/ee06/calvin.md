@@ -78,7 +78,7 @@ Emma's part is the change that makes the price follow the request: picking a ser
 | accepts only the two bike types, spelled as the form sends them    | `src/job.test.ts`        | "Mountain", "bmx" or nothing give no bike type                                                         |
 | gives a fixed-price job a price line and no bike line              | `src/job.test.ts`        | Kwame's email for a tune-up says what price was shown, and names no bike                               |
 | shows a confirmed price as a starting price                        | `src/price-line.test.ts` | the form's line reads "Price: From GH₵ 80"                                                             |
-| asks which bike once brakes are picked                             | `src/price-line.test.ts` | the bike question appears for brakes                                                                   |
+| asks which bike once brakes are picked                             | `src/price-line.test.ts` | the bike question appears for brakes, and can be answered                                              |
 | shows only the chosen bike's price                                 | `src/price-line.test.ts` | with "Mountain bike" picked, only the mountain price shows                                             |
 | gives 'Something else' Kwame's words, not a number                 | `src/price-line.test.ts` | "Something else" never shows a price                                                                   |
 
@@ -100,6 +100,9 @@ Emma's part is the change that makes the price follow the request: picking a ser
 | `jobDetails` gives a fixed job no lines               | "gives a fixed-price job a price line…"                                                                                |
 | the price line drops its "Price: " label              | the three price line tests that read the line                                                                          |
 | the bike question is never shown                      | "asks which bike…"                                                                                                     |
+| the bike dropdown is never switched on                | "asks which bike…"                                                                                                     |
+| the bike question shows for every service             | "shows a confirmed price as a starting price" in `price-line.test.ts`                                                  |
+| the price line is never shown                         | "shows a confirmed price as a starting price" in `price-line.test.ts`                                                  |
 | the price line ignores the bike picked                | "shows only the chosen bike's price"                                                                                   |
 | "Something else" shows nothing                        | "gives 'Something else' Kwame's words…"                                                                                |
 
@@ -113,6 +116,8 @@ One thing this showed about the tests already in the project: when I made `price
 
 - If `form-send.ts` stopped putting the "Price shown" line in Kwame's email, nothing here would notice. I test the lines `jobDetails` makes, not the email that is sent. That line is how Kwame can tell next time who had it wrong.
 - If a service card showed a confirmed price without "From", nothing here would notice. My tests check the words `describePrice` makes and the form's line, not the cards, and Emma's card test only covers jobs priced after inspection.
+- If the form stopped refusing a brake or gear request with no bike (`form-checks.ts`), nothing here would notice, so a brake request could be sent without one. My tests check that the bike question appears and can be answered, not that the form insists on an answer.
+- If `picked-job.ts` stopped passing the chosen bike to `jobFor`, nothing here would notice. Kwame's email would lose its bike and "Price shown" lines even when the customer picked a bike. I test `jobDetails` with jobs I build myself, not the job the form builds.
 - If `page-data.ts` changed the names it exports, nothing here would notice. TypeScript doesn't check what a `jest.mock` returns, so my mock would still hand `price-line.ts` the old names.
 - If Kwame decides some jobs really do have fixed prices, nothing here would notice that "From" is now wrong for them. My tests put "From" on every confirmed price, because that is Kwame's own wording today.
 - If the price line stopped being read out by screen readers (its `aria-live`), or broke the layout, nothing here would notice.

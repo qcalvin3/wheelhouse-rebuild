@@ -1,0 +1,39 @@
+## 1. Investigation: did the site show a firm price?
+
+### What the customer reported
+
+A customer said the site showed him an actual price, not a "from" price, and Kwame charged more once he had opened the bike.
+
+### What I tried
+
+I confirmed the prices locally, as Kwame would (tyre 60, tune-up 80, brakes 120/150, gears 150/180, all dated today), then changed one thing at a time.
+
+| #   | What I did                                                   | What I saw                                                                                                                            |
+| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Looked at the tune-up card                                   | "GH₵ 80", with no "From"                                                                                                              |
+| 2   | Looked at the brakes card                                    | "GH₵ 120 (standard bike)" and "GH₵ 150 (mountain bike)", with no "From"                                                               |
+| 3   | Looked at the full rebuild and custom build cards            | "Kwame prices this once he has seen what's needed" and an "Ask for a quote" link. No number                                           |
+| 4   | Picked Full rebuild in the form                              | "Price: Kwame prices this once he has seen what's needed". No number                                                                  |
+| 5   | Picked Brake overhaul: no bike, then Standard, then Mountain | "GH₵ 120 standard · GH₵ 150 mountain", then "GH₵ 120 (standard bike)", then "GH₵ 150 (mountain bike)"                                 |
+| 6   | Read "How it works" and "Why riders trust Wheelhouse"        | "Kwame inspects it and calls or messages you with the problem and the price" and "We agree the price with you before any work starts" |
+| 7   | Looked at the old site (before EE05)                         | Every price started with "From": From GH₵ 60, 80, 120, 150 and 350                                                                    |
+| 8   | Set the tune-up's date to 60, then 61 days ago               | 60 days: still "GH₵ 80". 61 days: "Ask Kwame for today's price"                                                                       |
+| 9   | Set the tune-up's price to 0                                 | Every priced card says "Ask Kwame for today's price", and the "last updated" line disappears                                          |
+| 10  | Read the hint under the bike question                        | "Standard means road, hybrid, BMX or kids' bikes."                                                                                    |
+
+### What I found
+
+- The two jobs that can't be priced until the bike is open, full rebuild and custom build, never show a number: not on the cards and not in the form (3, 4).
+- The other four jobs show a plain price with no "From" (1, 2, 5). The old site put "From" in front of every price (7). So since EE05 the site does show "an actual price, not a from price", as the customer describes.
+- The same page says the price comes after Kwame has inspected the bike (6). A flat "GH₵ 80" on the card and "the price comes after inspection" don't say the same thing.
+- Old or broken prices are hidden, not shown wrong (8, 9).
+
+### Verdict
+
+I think it is **not settled yet, but the customer's description fits the site**: it shows a plain price, with no "from", for tyre, tune-up, brakes and gears, while the two jobs that really can't be priced up front never show a number. I checked every place a price appears with prices confirmed as Kwame would (1–5), the page's own wording (6), the old site (7), and what happens to old, broken and bike-dependent prices (8–10). I would change my mind if Kwame's email for this customer's request showed a full rebuild or custom build with a number under "Price shown". That would be a fault in the code, and I found no way to make it happen.
+
+### What he most likely ran into
+
+He most likely booked one of the four jobs that show a plain price, and Kwame found more work once the bike was open. Whether that plain price is wrong depends on Kwame. In EE05 we assumed those four jobs have fixed prices. If they can still go up once the bike is open, their cards need a "from" price, which is a decision for Kwame, not a fault in the code. A smaller possibility: he picked "standard" for a bike Kwame counts as a mountain bike, and saw the lower brake price (10).
+
+To settle it, Kwame can check two things: the "Price shown" line in that customer's request email, if he used the form, and whether tune-ups, tyres, brakes and gears can cost more once the bike is open.

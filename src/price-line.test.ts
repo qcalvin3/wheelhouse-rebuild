@@ -41,7 +41,7 @@ jest.mock("./data/services", () => {
   };
 });
 
-import { bikeField, fields, priceLine } from "./form-elements";
+import { bikeField, fields, priceLine, requestForm } from "./form-elements";
 // Fills the service dropdown from the data, as on the real page
 import "./service-options";
 import "./price-line";
@@ -88,5 +88,19 @@ describe("price line", () => {
     expect(priceLine.textContent).toBe(
       "Price: Kwame prices this once he has seen what's needed"
     );
+  });
+
+  // Extra test: after a confirmed send, form-send.ts resets the form for the
+  // next request. A customer booking a second job straight away must not see
+  // the last job's price next to an empty dropdown
+  it("forgets the last job's price once a sent request resets the form", () => {
+    jest.useFakeTimers();
+    pick(fields.service, "brake-overhaul");
+    pick(fields.bike, "mountain");
+
+    requestForm.reset();
+    jest.runAllTimers();
+
+    expect(priceLine.textContent).toBe("Pick a service to see its price.");
   });
 });

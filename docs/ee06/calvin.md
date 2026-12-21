@@ -50,6 +50,8 @@ The release history shows two of my own EE05 commits, both on 10 December:
 
 **A real fault: the site presents Kwame's starting prices as firm prices.** I can make it happen every time: confirm any fixed or bike-dependent price, and the card, the form and Kwame's email all show "GH₵ 80" with no "From" (6 to 8). The cause is my own EE05 change, `8b5a800`, which wrote confirmed prices without "From" after `51265e9` removed the hand-written "From" prices. In EE05 we decided those four jobs had fixed prices, but Kwame's own site and the page's own words say they don't.
 
+I think it is a real fault because I checked every version of the price wording: the old site said "From" on every priced job, the page itself says the price is agreed after Kwame sees the bike, and with a price confirmed, the card, the form and the email all showed a plain price with no "From". I would change my mind if Kwame says the tyre, tune-up, brake and gear prices are fixed and never go up once he opens the bike. Then "From" would be the wrong word, and the mistake would be in how we priced those jobs, not in the site.
+
 This answers what Kwame asked: "I need to know it is not doing that to other people." It would have done it to every customer, from the first price he confirmed.
 
 ### What this customer most likely ran into

@@ -37,3 +37,26 @@ I think it is **not settled yet, but the customer's description fits the site**:
 He most likely booked one of the four jobs that show a plain price, and Kwame found more work once the bike was open. Whether that plain price is wrong depends on Kwame. In EE05 we assumed those four jobs have fixed prices. If they can still go up once the bike is open, their cards need a "from" price, which is a decision for Kwame, not a fault in the code. A smaller possibility: he picked "standard" for a bike Kwame counts as a mountain bike, and saw the lower brake price (10).
 
 To settle it, Kwame can check two things: the "Price shown" line in that customer's request email, if he used the form, and whether tune-ups, tyres, brakes and gears can cost more once the bike is open.
+
+## 2. My tests on Calvin's code
+
+All five tests below are new in EE06 and written by me. The 13 EE05 tests are unchanged.
+
+| Test                                                                           | File                                   | What it checks                                                                                                                             |
+| ------------------------------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| keeps a price on its 60th day and hides it on the 61st                         | `src/data/describe-price.test.ts`      | a price disappears exactly when the 60-day rule says, not a day early or late                                                              |
+| only offers days the shop is open                                              | `src/dropoff-days.test.ts` (new)       | a customer is never offered a day the shop is shut                                                                                         |
+| starts today until closing time, and tomorrow from then on                     | `src/dropoff-days.test.ts` (new)       | nobody can pick today once Kwame has closed                                                                                                |
+| never put a number on a job Kwame prices after inspection                      | `src/service-cards.test.ts` (new)      | the full rebuild and custom build cards say "Kwame prices this once he has seen what's needed" and offer "Ask for a quote", never a number |
+| lists every priced job that needs Kwame, and never one priced after inspection | `scripts/price-reminder.test.ts` (new) | the Monday reminder lists each price to confirm, and never a rebuild or custom build                                                       |
+
+**Mocks.** The reminder test mocks two things outside the code: the clock (`Date.now`), so every price is due whatever Kwame confirms later, and `console.log`, which is how the script hands its text to GitHub. The other tests take their inputs directly and need no mock.
+
+**How I know each one would fail.** I broke Calvin's code on purpose, once per change, and each time one of these tests went red:
+
+- hiding a price a day early (`>=` instead of `>`), and keeping it a day late
+- offering a closed day, and still offering today at closing time
+- changing the "Ask for a quote" link
+- the reminder skipping unconfirmed prices, and listing after-inspection jobs
+
+My investigation found no fault in the code itself (section 1), so there is no failing test followed by a fix.

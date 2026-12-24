@@ -16,6 +16,15 @@ import { dataBrokenAtLoad, today } from "./page-data";
 const isNote = (text: string): boolean =>
   text === STALE_TEXT || text === AFTER_INSPECTION_TEXT;
 
+// A link to the request form that picks this job (see form-shortcuts.ts)
+const requestLink = (service: Service, text: string): HTMLAnchorElement => {
+  const link = document.createElement("a");
+  link.href = "#request";
+  link.dataset.service = service.id;
+  link.textContent = text;
+  return link;
+};
+
 const makeCard = (service: Service, priceLines: string[]): HTMLLIElement => {
   const card = document.createElement("li");
   card.className = "service-card";
@@ -39,8 +48,13 @@ const makeCard = (service: Service, priceLines: string[]): HTMLLIElement => {
   price.className = priceLines.some(isNote) ? "price price-note" : "price";
   price.append(
     ...priceLines.map((text) => {
-      const line = document.createElement("span");
-      line.className = "price-line";
+      // "Ask Kwame for today's price" is a link that starts a request for
+      // this job, so the card says how to ask, not only that you should
+      const line =
+        text === STALE_TEXT
+          ? requestLink(service, text)
+          : document.createElement("span");
+      line.classList.add("price-line");
       line.textContent = text;
       return line;
     })
@@ -49,10 +63,7 @@ const makeCard = (service: Service, priceLines: string[]): HTMLLIElement => {
 
   // A job with no price yet gets a link that starts a request for it.
   if (service.pricing.kind === "afterInspection") {
-    const link = document.createElement("a");
-    link.href = "#request";
-    link.dataset.service = service.id;
-    link.textContent = "Ask for a quote";
+    const link = requestLink(service, "Ask for a quote");
     const linkLine = document.createElement("p");
     linkLine.className = "quote-line";
     linkLine.append(link);
